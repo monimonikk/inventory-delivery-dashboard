@@ -12,6 +12,9 @@ main{max-width:1080px;margin:0 auto;padding:28px 16px 48px}h1{font-size:24px;mar
 .sub{color:var(--sub);font-size:13px}.err{background:var(--badbg);color:var(--bad);padding:10px 14px;border-radius:8px;margin-top:14px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--sub)}
+.tile{display:block;text-decoration:none}.tile:hover{border-color:var(--ink)}h3{scroll-margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.head button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer}.head button:disabled{opacity:.5}
 .tile b{display:block;font-size:28px;color:var(--ink)}.tile.hot{background:var(--badbg)}.tile.hot b{color:var(--bad)}
 .tabs{display:flex;gap:4px;margin-top:24px;border-bottom:1px solid var(--line)}
 .tabs a{padding:9px 18px;color:var(--sub);text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
@@ -22,7 +25,7 @@ th{border-top:0;color:var(--sub);font-size:13px}
 </style>
 </head>
 <body><main>
-<h1>재고·배송 통합 대시보드</h1>
+<div class="head"><h1>재고·배송 통합 대시보드</h1><button id="refresh" type="button">업데이트</button></div>
 <div id="top" class="sub">불러오는 중…</div>
 <div id="tiles" class="tiles"></div>
 <nav class="tabs"><a href="#ship">배송</a><a href="#stock">재고</a><a href="#aci">ACI 재고·출고</a><a href="#guide">업데이트 기준</a></nav>
@@ -49,29 +52,34 @@ function ship(d) {
   let h = warn(d.failed) + "<p class='sub'>배송 점검 " + when(d.checkedAt) + " · 송장 점검 " + when(d.unshippedAt) + "</p>";
   for (const k of [...new Set(d.issues.map(i => i.kind))]) {
     const rows = d.issues.filter(i => i.kind === k);
-    h += "<h3>" + esc(k) + " · " + rows.length + "건</h3>" + table(["몰", "주문번호", "상품"], rows.map(i => [i.mall, i.id, i.item]));
+    const a = k.startsWith("출고 기한") ? "ship-late" : k === "반품·교환" ? "ship-claim" : "ship-stall";
+    h += "<h3" + (h.includes("id='" + a + "'") ? "" : " id='" + a + "'") + ">" + esc(k) + " · " + rows.length + "건</h3>" + table(["몰", "주문번호", "상품"], rows.map(i => [i.mall, i.id, i.item]));
   }
-  h += "<h3>송장 미처리 · " + d.unshipped.length + "건</h3>" +
+  h += "<h3 id='ship-unshipped'>송장 미처리 · " + d.unshipped.length + "건</h3>" +
     table(["몰", "주문번호", "상품", "상태", "출고"], d.unshipped.map(o => [o.mall, o.id, o.item, o.status, o.due]));
   h += "<p class='sub'>예약구매 제외: " + esc(Object.entries(d.excluded).map(([m, n]) => m + " " + n + "건").join(", ") || "없음") + "</p>";
   const count = (...ks) => d.issues.filter(i => ks.includes(i.kind)).length;
-  return [h, [["기한 경과·임박", count("출고 기한 경과", "출고 기한 임박")], ["오늘까지 미처리", d.unshipped.filter(o => o.due !== "예정").length],
-    ["송장·배송 정체", count("송장 누락", "송장 오류", "배송 정체")], ["반품·교환", count("반품·교환")]]];
+  return [h, [["기한 경과·임박", count("출고 기한 경과", "출고 기한 임박"), "ship-late"], ["오늘까지 미처리", d.unshipped.filter(o => o.due !== "예정").length, "ship-unshipped"],
+    ["송장·배송 정체", count("송장 누락", "송장 오류", "배송 정체"), "ship-stall"], ["반품·교환", count("반품·교환"), "ship-claim"]]];
 }
 
 function stock(d) {
   let h = warn(d.failed) + "<p class='sub'>재고 " + when(d.checkedAt) + " · 판매량 " + when(d.salesAt) + "</p>";
-  for (const p of d.places) h += "<h3>" + esc(p.name) + "</h3>" + table(["상품", "현재 재고", "7일 평균", "30일 평균", "남은 재고", "부족", "상태"],
+  const first = d.places.find(p => p.rows.some(r => r.state === "발주 필요"));
+  for (const p of d.places) h += (p === first ? "<h3 id='stock-order'>" : "<h3>") + esc(p.name) + "</h3>" + table(["상품", "현재 재고", "7일 평균", "30일 평균", "남은 재고", "부족", "상태"],
     p.rows.map(r => [r.product, r.stock, r.d7, r.d30, r.left, r.short || "", r.state]));
   if (d.unknown.length) h += "<p class='sub'>분류하지 못한 상품: " + esc(d.unknown.join(", ")) + "</p>";
-  return [h, [["발주 필요", d.places.flatMap(p => p.rows).filter(r => r.state === "발주 필요").length]]];
+  return [h, [["발주 필요", d.places.flatMap(p => p.rows).filter(r => r.state === "발주 필요").length, "stock-order"]]];
 }
+
+const needsCheck = r => r.state === "발주 필요" || r.state === "재고 업데이트 필요";
 
 function aci(list) {
   if (!list) return "<p class='sub'>아직 올라온 데이터가 없어요.</p>";
   let h = "<p class='sub'>브레인에센스 · 재고는 월 1회 입력한 실사 수량에서 출고를 뺀 추정치예요.</p>";
+  const first = list.find(p => p.rows.some(needsCheck));
   for (const p of list) {
-    h += "<h3>" + esc(p.name) + (p.at ? " <span class='sub'>(" + when(p.at) + " 조회)</span>" : "") + "</h3>";
+    h += (p === first ? "<h3 id='aci-alert'>" : "<h3>") + esc(p.name) + (p.at ? " <span class='sub'>(" + when(p.at) + " 조회)</span>" : "") + "</h3>";
     if (p.failed) h += "<div class='err'>일부 또는 전체를 새로 조회하지 못해 실제보다 적거나 이전 값일 수 있어요.</div>";
     h += table(["상품", "최근 7일", "최근 30일", "실사 재고", "추정 재고", "남은 재고", "상태"],
       p.rows.map(r => [r.product, r.d7, r.d30, r.base ?? "-", r.est ?? "-", r.left || "-", r.state ?? "-"]));
@@ -85,13 +93,20 @@ function guide(list) {
 }
 
 function tab() {
-  const h = location.hash.slice(1), id = ["stock", "aci", "guide"].includes(h) ? h : "ship";
+  const h = location.hash.slice(1).split("-")[0], id = ["stock", "aci", "guide"].includes(h) ? h : "ship";
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.hash === "#" + id));
 }
-addEventListener("hashchange", tab); tab();
+// 숫자 카드를 누르면 해당 탭을 열고 그 목록으로 이동
+function go() {
+  tab();
+  const el = location.hash && $(location.hash.slice(1));
+  if (el) el.scrollIntoView({behavior: "smooth"});
+}
+addEventListener("hashchange", go); tab();
+$("tiles").addEventListener("click", e => { if (e.target.closest("a")?.hash === location.hash) go(); });
 
-load().then(b => {
+const show = b => {
   let tiles = [], stamps = [], old = false;
   for (const [key, id, label, render] of [["delivery", "ship", "배송", ship], ["inventory", "stock", "재고", stock]]) {
     if (!b[key]) { $(id).innerHTML = "<p class='sub'>아직 올라온 데이터가 없어요.</p>"; continue; }
@@ -102,10 +117,22 @@ load().then(b => {
   const a = b.inventory?.data.aci;
   $("aci").innerHTML = aci(a);
   $("guide").innerHTML = guide(b.inventory?.data.guide);
-  if (a) tiles.push(["ACI 재고 주의", a.flatMap(p => p.rows).filter(r => r.state === "발주 필요" || r.state === "재고 업데이트 필요").length]);
-  $("tiles").innerHTML = tiles.map(([l, n]) => "<div class='tile" + (n ? " hot" : "") + "'><b>" + n + "</b>" + l + "</div>").join("");
-  $("top").innerHTML = esc(stamps.join(" · ") || "데이터 없음") + (old ? "<div class='err'>하루 넘게 갱신되지 않았어요. (주말·공휴일에는 갱신되지 않아요)</div>" : "");
-}).catch(e => { $("top").innerHTML = "<div class='err'>불러오지 못했어요: " + esc(e.message) + "</div>"; });
+  if (a) tiles.push(["ACI 재고 주의", a.flatMap(p => p.rows).filter(needsCheck).length, "aci-alert"]);
+  $("tiles").innerHTML = tiles.map(([l, n, a]) => "<a class='tile" + (n ? " hot" : "") + "' href='#" + a + "'><b>" + n + "</b>" + l + "</a>").join("");
+  const last = Math.max(...Object.values(b).map(x => new Date(x.at)));
+  $("top").innerHTML = (stamps.length ? "<b>최종 반영 " + when(last) + "</b> · " + esc(stamps.join(" · ")) + " · 화면 확인 " + when(Date.now()) : "데이터 없음") +
+    (old ? "<div class='err'>하루 넘게 갱신되지 않았어요. (주말·공휴일에는 갱신되지 않아요)</div>" : "");
+};
+
+// 업데이트 버튼: 웹에 올라온 최신 데이터를 다시 불러온다(쇼핑몰에서 새로 수집하지는 않는다)
+async function refresh() {
+  $("refresh").disabled = true;
+  try { show(await load()); }
+  catch (e) { $("top").innerHTML = "<div class='err'>불러오지 못했어요: " + esc(e.message) + " (아래는 이전에 불러온 내용)</div>"; }
+  finally { $("refresh").disabled = false; }
+}
+$("refresh").addEventListener("click", refresh);
+refresh().then(go);
 </script>
 </body>
 </html>
