@@ -25,8 +25,8 @@ th{border-top:0;color:var(--sub);font-size:13px}
 <h1>재고·배송 통합 대시보드</h1>
 <div id="top" class="sub">불러오는 중…</div>
 <div id="tiles" class="tiles"></div>
-<nav class="tabs"><a href="#ship">배송</a><a href="#stock">재고</a><a href="#aci">ACI 출고</a></nav>
-<section id="ship"></section><section id="stock"></section><section id="aci"></section>
+<nav class="tabs"><a href="#ship">배송</a><a href="#stock">재고</a><a href="#aci">ACI 재고·출고</a><a href="#guide">업데이트 기준</a></nav>
+<section id="ship"></section><section id="stock"></section><section id="aci"></section><section id="guide"></section>
 </main>
 <script>
 const URL_ = "https://jbhscwsqaxzkafshpkfh.supabase.co", KEY = "sb_publishable_BysSZZaQRBpoUNykAKSp8g_31FjS3Zk";
@@ -69,17 +69,23 @@ function stock(d) {
 
 function aci(list) {
   if (!list) return "<p class='sub'>아직 올라온 데이터가 없어요.</p>";
-  let h = "<p class='sub'>브레인에센스 · 한국행 배송 건의 출고수량이에요 (인천공항 도착일 기준). 재고는 ACI API에서 조회할 수 없어요.</p>";
+  let h = "<p class='sub'>브레인에센스 · 재고는 월 1회 입력한 실사 수량에서 출고를 뺀 추정치예요.</p>";
   for (const p of list) {
     h += "<h3>" + esc(p.name) + (p.at ? " <span class='sub'>(" + when(p.at) + " 조회)</span>" : "") + "</h3>";
     if (p.failed) h += "<div class='err'>일부 또는 전체를 새로 조회하지 못해 실제보다 적거나 이전 값일 수 있어요.</div>";
-    h += table(["상품", "최근 7일", "최근 30일"], p.rows.map(r => [r.product, r.d7, r.d30]));
+    h += table(["상품", "최근 7일", "최근 30일", "실사 재고", "추정 재고", "남은 재고", "상태"],
+      p.rows.map(r => [r.product, r.d7, r.d30, r.base ?? "-", r.est ?? "-", r.left || "-", r.state ?? "-"]));
   }
   return h;
 }
 
+function guide(list) {
+  return (list || []).map(([t, lines]) => "<h3>" + esc(t) + "</h3><ul class='sub'>" + lines.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>").join("")
+    || "<p class='sub'>아직 올라온 데이터가 없어요.</p>";
+}
+
 function tab() {
-  const h = location.hash.slice(1), id = h === "stock" || h === "aci" ? h : "ship";
+  const h = location.hash.slice(1), id = ["stock", "aci", "guide"].includes(h) ? h : "ship";
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.hash === "#" + id));
 }
@@ -93,7 +99,10 @@ load().then(b => {
     $(id).innerHTML = h; tiles = tiles.concat(t); stamps.push(label + " 갱신 " + when(b[key].at));
     old = old || Date.now() - new Date(b[key].at) > 26 * 3600e3;
   }
-  $("aci").innerHTML = aci(b.inventory?.data.aci);
+  const a = b.inventory?.data.aci;
+  $("aci").innerHTML = aci(a);
+  $("guide").innerHTML = guide(b.inventory?.data.guide);
+  if (a) tiles.push(["ACI 재고 주의", a.flatMap(p => p.rows).filter(r => r.state === "발주 필요" || r.state === "재고 업데이트 필요").length]);
   $("tiles").innerHTML = tiles.map(([l, n]) => "<div class='tile" + (n ? " hot" : "") + "'><b>" + n + "</b>" + l + "</div>").join("");
   $("top").innerHTML = esc(stamps.join(" · ") || "데이터 없음") + (old ? "<div class='err'>하루 넘게 갱신되지 않았어요. (주말·공휴일에는 갱신되지 않아요)</div>" : "");
 }).catch(e => { $("top").innerHTML = "<div class='err'>불러오지 못했어요: " + esc(e.message) + "</div>"; });
