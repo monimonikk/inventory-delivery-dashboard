@@ -213,7 +213,7 @@ function aci(list, saved = {}) {
     if (p.failed) h += "<div class='err'>일부 또는 전체를 새로 조회하지 못해 실제보다 적거나 이전 값일 수 있어요.</div>";
     if (p.rule) h += "<p class='sub'>" + esc(p.rule) + "</p>";
     const nat = p.name.includes("미국") ? "US" : "UK";
-    h += "<div class='wrap'><table class='sort'><tr>" + ["상품", "실사 재고 (입력일)", "남은 재고", "남은 판매 가능일수", "1일 출고", "최근 7일", "소비기한"].map(x => "<th>" + x + "</th>").join("") + "</tr>" +
+    h += "<div class='wrap'><table class='sort'><tr>" + ["상품", "실사 재고 (입력일)", "남은 재고", "남은 판매 가능일수", "1일 출고", "최근 7일", "최근 30일", "소비기한"].map(x => "<th>" + x + "</th>").join("") + "</tr>" +
       p.rows.map(r => {
         const s = saved[nat + "|" + r.product];
         const typed = s && Number(s.qty).toLocaleString("en-US") + "개 (" + s.day.slice(5).replace("-", "/") + ")";
@@ -221,7 +221,7 @@ function aci(list, saved = {}) {
         const left = r.est == null ? "-" : r.est.toLocaleString("en-US") + "개";
         const cells = fresh ? [typed, "다음 갱신 때 계산", "-"] :
           [r.base ?? "-", needsCheck(r) ? "⚠ " + left + " · " + r.state : left, r.left || "-"];
-        return "<tr><td>" + nameCell(r) + "</td>" + [...cells, r.d1 ?? "-", r.d7, expiryText(p.name + "|" + r.product)].map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>";
+        return "<tr><td>" + nameCell(r) + "</td>" + [...cells, r.d1 ?? "-", r.d7, r.d30, expiryText(p.name + "|" + r.product)].map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>";
       }).join("") + "</table></div>";
   }
   return h;
