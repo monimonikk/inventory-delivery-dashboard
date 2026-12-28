@@ -133,29 +133,31 @@ async function rpc(name, body) {
   if (!r.ok) throw new Error("HTTP " + r.status);
 }
 const EXPIRY_WARN = 180;  // 이 일수 이하로 남으면 ⚠
-function expiryText(key) {
-  const day = expiry[key];
+function expiryText(key, lots) {
+  // 파스토처럼 자동으로 읽은 로트가 있으면 가장 빠른 날짜, 없으면 직접 입력한 날짜
+  const day = lots?.[0]?.[0] || expiry[key];
   if (!day) return "-";
+  const more = lots?.length ? " · " + lots[0][1] + "개" + (lots.length > 1 ? " 외 " + (lots.length - 1) + "로트" : "") : "";
   const left = Math.round((new Date(day) - new Date(new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Seoul"}))) / 864e5);
-  return left < 0 ? "⚠ " + day + " 지남" : left <= EXPIRY_WARN ? "⚠ " + day + " (D-" + left + ")" : day;
+  return (left < 0 ? "⚠ " + day + " 지남" : left <= EXPIRY_WARN ? "⚠ " + day + " (D-" + left + ")" : day) + more;
 }
 const expiryInput = (key, label) => "<input type='date' aria-label='" + esc(label) + " 소비기한' data-exp='" + esc(key) + "' data-old='" + esc(expiry[key] || "") + "' value='" + esc(expiry[key] || "") + "'>";
 const changedExpiry = form => [...form.querySelectorAll("input[data-exp]")].filter(i => i.value !== i.dataset.old).map(i => ({key: i.dataset.exp, day: i.value}));
+// 소비기한: 재고가 있는데 자동으로 못 읽는 것만 한 줄로 입력한다
 function expiryForm(places) {
-  const products = places[0]?.rows.map(r => r.product) || [];
-  return "<h3>소비기한 입력</h3><p class='sub'>여러 로트가 있으면 가장 빠른 날짜를 넣어 주세요. " + EXPIRY_WARN + "일 이하로 남으면 ⚠ 표시하고, 날짜를 비우고 저장하면 지워져요.</p>" +
-    "<form id='expiry'><div class='wrap'><table><tr><th>상품</th>" + places.map(p => "<th>" + esc(p.name) + "</th>").join("") + "</tr>" +
-    products.map(n => "<tr><td>" + esc(n) + "</td>" + places.map(p => "<td>" + expiryInput(p.name + "|" + n, p.name + " " + n) + "</td>").join("") + "</tr>").join("") +
-    "</table></div><p><button>소비기한 저장</button> <span id='expsaved' class='sub'></span></p></form>";
+  const options = places.flatMap(p => p.rows.filter(r => r.stock > 0 && !r.lots?.length).map(r =>
+    "<option value='" + esc(p.name + "|" + r.product) + "'>" + esc(r.product + " · " + p.name) + "</option>")).join("");
+  return "<form id='expiry'><p><b>소비기한 입력</b> <select name='key'>" + options + "</select> <input type='date' name='day'> <button>저장</button> <span id='expsaved' class='sub'></span></p>" +
+    "<p class='sub'>저장하면 위 표의 소비기한 칸에 보여요. 날짜를 비우고 저장하면 지워져요. 파스토는 자동으로 읽어 와요.</p></form>";
 }
 async function saveExpiry(e) {
   if (e.target.id !== "expiry") return;
   e.preventDefault();
-  const items = changedExpiry(e.target);
-  if (!items.length) { $("expsaved").textContent = "바뀐 날짜가 없어요."; return; }
-  try { await rpc("save_expiry", {p_items: items}); await refresh(); $("expsaved").textContent = items.length + "건 저장했어요."; }
+  const f = e.target.elements;
+  try { await rpc("save_expiry", {p_items: [{key: f.key.value, day: f.day.value}]}); await refresh(); $("expsaved").textContent = "저장했어요."; }
   catch (err) { $("expsaved").textContent = "저장하지 못했어요: " + err.message; }
 }
+
 function incomingForm(places, coming) {
   const opts = list => list.map(x => "<option>" + esc(x) + "</option>").join("");
   return "<h3>입고 예정 입력</h3><p class='sub'>입고 예정일까지는 '발주 필요' 대신 '입고 예정'으로 보여요. 날짜가 지나면 자동으로 빠지고, 수량 0으로 저장하면 지워져요.</p>" +
@@ -194,9 +196,9 @@ function stock(d) {
   const first = places.find(p => p.rows.some(r => r.state === "발주 필요"));
   for (const p of places) h += (p === first ? "<h3 id='stock-order'>" : "<h3>") + esc(p.name) + "</h3>" + (p.rule ? "<p class='sub'>" + esc(p.rule) + "</p>" : "") +
     table(["상품", "현재 재고", "7일 평균", "30일 평균", "남은 재고", "부족", "상태", "소비기한"],
-      p.rows.map(r => [r.product, r.stock, r.d7, r.d30, r.left, r.short || "", r.state, expiryText(p.name + "|" + r.product)]), true);
+      p.rows.map(r => [r.product, r.stock, r.d7, r.d30, r.left, r.short || "", r.state, expiryText(p.name + "|" + r.product, r.lots)]), true);
   if (d.unknown.length) h += "<p class='sub'>분류하지 못한 상품: " + esc(d.unknown.join(", ")) + "</p>";
-  return [h + incomingForm(d.places, coming) + expiryForm(d.places), [["발주 필요", places.flatMap(p => p.rows).filter(r => r.state === "발주 필요").length, "stock-order"]]];
+  return [h + expiryForm(d.places) + incomingForm(d.places, coming), [["발주 필요", places.flatMap(p => p.rows).filter(r => r.state === "발주 필요").length, "stock-order"]]];
 }
 
 const needsCheck = r => r.state === "발주 필요" || r.state === "재고 업데이트 필요";
