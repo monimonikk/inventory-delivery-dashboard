@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>재고·배송 통합 대시보드</title>
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#1d2421;--sub:#626d67;--line:#dde2de;--bad:#b3261e;--badbg:#fbe9e7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 48px}h1{font-size:24px;margin:0}h3{font-size:15px;margin:20px 0 8px}
+.sub{color:var(--sub);font-size:13px}.err{background:var(--badbg);color:var(--bad);padding:10px 14px;border-radius:8px;margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--sub)}
+.tile b{display:block;font-size:28px;color:var(--ink)}.tile.hot{background:var(--badbg)}.tile.hot b{color:var(--bad)}
+.tabs{display:flex;gap:4px;margin-top:24px;border-bottom:1px solid var(--line)}
+.tabs a{padding:9px 18px;color:var(--sub);text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:9px 14px;text-align:left;border-top:1px solid var(--line)}
+th{border-top:0;color:var(--sub);font-size:13px}
+</style>
+</head>
+<body><main>
+<h1>재고·배송 통합 대시보드</h1>
+<div id="top" class="sub">불러오는 중…</div>
+<div id="tiles" class="tiles"></div>
+<nav class="tabs"><a href="#ship">배송</a><a href="#stock">재고</a></nav>
+<section id="ship"></section><section id="stock"></section>
+</main>
+<script>
+const URL_ = "https://jbhscwsqaxzkafshpkfh.supabase.co", KEY = "sb_publishable_BysSZZaQRBpoUNykAKSp8g_31FjS3Zk";
+
+// 데이터 읽기: Firebase 로 옮길 때는 이 함수만 바꾼다. 반환 형식: {delivery:{data,at}, inventory:{data,at}}
+async function load() {
+  const r = await fetch(URL_ + "/rest/v1/boards?select=name,data,updated_at", {headers: {apikey: KEY}, cache: "no-store"});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return Object.fromEntries((await r.json()).map(x => [x.name, {data: x.data, at: x.updated_at}]));
+}
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const when = s => new Date(s).toLocaleString("ko-KR", {timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false});
+const table = (head, rows) => rows.length ? "<div class='wrap'><table><tr>" + head.map(h => "<th>" + h + "</th>").join("") + "</tr>" +
+  rows.map(r => "<tr>" + r.map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("") + "</table></div>" : "<p class='sub'>해당 없음</p>";
+const warn = list => list.length ? "<div class='err'>수집 실패: " + esc(list.join(", ")) + " · 건수가 실제보다 적을 수 있어요.</div>" : "";
+
+function ship(d) {
+  let h = warn(d.failed) + "<p class='sub'>배송 점검 " + when(d.checkedAt) + " · 송장 점검 " + when(d.unshippedAt) + "</p>";
+  for (const k of [...new Set(d.issues.map(i => i.kind))]) {
+    const rows = d.issues.filter(i => i.kind === k);
+    h += "<h3>" + esc(k) + " · " + rows.length + "건</h3>" + table(["몰", "주문번호", "상품"], rows.map(i => [i.mall, i.id, i.item]));
+  }
+  h += "<h3>송장 미처리 · " + d.unshipped.length + "건</h3>" +
+    table(["몰", "주문번호", "상품", "상태", "출고"], d.unshipped.map(o => [o.mall, o.id, o.item, o.status, o.due]));
+  h += "<p class='sub'>예약구매 제외: " + esc(Object.entries(d.excluded).map(([m, n]) => m + " " + n + "건").join(", ") || "없음") + "</p>";
+  const count = (...ks) => d.issues.filter(i => ks.includes(i.kind)).length;
+  return [h, [["기한 경과·임박", count("출고 기한 경과", "출고 기한 임박")], ["오늘까지 미처리", d.unshipped.filter(o => o.due !== "예정").length],
+    ["송장·배송 정체", count("송장 누락", "송장 오류", "배송 정체")], ["반품·교환", count("반품·교환")]]];
+}
+
+function stock(d) {
+  let h = warn(d.failed) + "<p class='sub'>재고 " + when(d.checkedAt) + " · 판매량 " + when(d.salesAt) + "</p>";
+  for (const p of d.places) h += "<h3>" + esc(p.name) + "</h3>" + table(["상품", "현재 재고", "7일 평균", "30일 평균", "남은 재고", "부족", "상태"],
+    p.rows.map(r => [r.product, r.stock, r.d7, r.d30, r.left, r.short || "", r.state]));
+  if (d.unknown.length) h += "<p class='sub'>분류하지 못한 상품: " + esc(d.unknown.join(", ")) + "</p>";
+  return [h, [["발주 필요", d.places.flatMap(p => p.rows).filter(r => r.state === "발주 필요").length]]];
+}
+
+function tab() {
+  const id = location.hash === "#stock" ? "stock" : "ship";
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
+  document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.hash === "#" + id));
+}
+addEventListener("hashchange", tab); tab();
+
+load().then(b => {
+  let tiles = [], stamps = [], old = false;
+  for (const [key, id, label, render] of [["delivery", "ship", "배송", ship], ["inventory", "stock", "재고", stock]]) {
+    if (!b[key]) { $(id).innerHTML = "<p class='sub'>아직 올라온 데이터가 없어요.</p>"; continue; }
+    const [h, t] = render(b[key].data);
+    $(id).innerHTML = h; tiles = tiles.concat(t); stamps.push(label + " 갱신 " + when(b[key].at));
+    old = old || Date.now() - new Date(b[key].at) > 26 * 3600e3;
+  }
+  $("tiles").innerHTML = tiles.map(([l, n]) => "<div class='tile" + (n ? " hot" : "") + "'><b>" + n + "</b>" + l + "</div>").join("");
+  $("top").innerHTML = esc(stamps.join(" · ") || "데이터 없음") + (old ? "<div class='err'>하루 넘게 갱신되지 않았어요. (주말·공휴일에는 갱신되지 않아요)</div>" : "");
+}).catch(e => { $("top").innerHTML = "<div class='err'>불러오지 못했어요: " + esc(e.message) + "</div>"; });
+</script>
+</body>
+</html>
