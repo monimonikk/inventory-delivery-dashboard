@@ -87,6 +87,43 @@ function aci(list) {
   return h;
 }
 
+// 실사 재고 입력: 비밀번호 없이 저장 (supabase_aci_counts.sql 의 save_aci_counts)
+function countForm(list, saved) {
+  const today = new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Seoul"});
+  let h = "<h3>실사 재고 입력</h3><p class='sub'>수량을 적은 상품만 저장해요. 기준일은 그날 업무 마감 기준이고, 추정 재고는 다음 갱신(평일 09:30) 때 반영돼요.</p>" +
+    "<form id='counts'><p><label>기준일 <input type='date' name='day' value='" + today + "' required></label></p>";
+  for (const p of list) {
+    const nat = p.name.includes("미국") ? "US" : "UK";
+    h += "<h3>" + esc(p.name) + "</h3><div class='wrap'><table><tr><th>상품</th><th>마지막 입력</th><th>실사 수량</th></tr>" +
+      p.rows.map(r => {
+        const s = saved[nat + "|" + r.product];
+        return "<tr><td>" + esc(r.product) + "</td><td>" + esc(s ? s.qty + "개 (" + s.day + ")" : r.base ?? "-") +
+          "</td><td><input type='number' min='0' max='9999999' step='1' style='width:8em' data-nat='" + nat + "' data-product='" + esc(r.product) + "'></td></tr>";
+      }).join("") + "</table></div>";
+  }
+  return h + "<p><button>재고 저장</button> <span id='saved' class='sub'></span></p></form>";
+}
+
+async function saveCounts(e) {
+  e.preventDefault();
+  const form = e.target, day = form.elements.day.value;
+  const items = [...form.querySelectorAll("input[data-nat]")].filter(i => i.value !== "")
+    .map(i => ({nat: i.dataset.nat, product: i.dataset.product, qty: i.value, day}));
+  if (!items.length) { $("saved").textContent = "수량을 입력해 주세요."; return; }
+  form.querySelector("button").disabled = true;
+  try {
+    const r = await fetch(URL_ + "/rest/v1/rpc/save_aci_counts", {method: "POST",
+      headers: {apikey: KEY, "Content-Type": "application/json"}, body: JSON.stringify({p_items: items})});
+    if (!r.ok) throw new Error(r.status === 404 ? "저장 기능 설정 전이에요" : "HTTP " + r.status);
+    await refresh();
+    $("saved").textContent = items.length + "개 상품을 저장했어요.";
+  } catch (err) {
+    $("saved").textContent = "저장하지 못했어요: " + err.message;
+  } finally {
+    form.querySelector("button")?.removeAttribute("disabled");
+  }
+}
+
 function guide(list) {
   return (list || []).map(([t, lines]) => "<h3>" + esc(t) + "</h3><ul class='sub'>" + lines.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>").join("")
     || "<p class='sub'>아직 올라온 데이터가 없어요.</p>";
@@ -115,11 +152,11 @@ const show = b => {
     old = old || Date.now() - new Date(b[key].at) > 26 * 3600e3;
   }
   const a = b.inventory?.data.aci;
-  $("aci").innerHTML = aci(a);
+  $("aci").innerHTML = aci(a) + (a ? countForm(a, b.aci_counts?.data || {}) : "");
   $("guide").innerHTML = guide(b.inventory?.data.guide);
   if (a) tiles.push(["ACI 재고 주의", a.flatMap(p => p.rows).filter(needsCheck).length, "aci-alert"]);
   $("tiles").innerHTML = tiles.map(([l, n, a]) => "<a class='tile" + (n ? " hot" : "") + "' href='#" + a + "'><b>" + n + "</b>" + l + "</a>").join("");
-  const last = Math.max(...Object.values(b).map(x => new Date(x.at)));
+  const last = Math.max(...[b.delivery, b.inventory].filter(Boolean).map(x => new Date(x.at)));
   $("top").innerHTML = (stamps.length ? "<b>최종 반영 " + when(last) + "</b> · " + esc(stamps.join(" · ")) + " · 화면 확인 " + when(Date.now()) : "데이터 없음") +
     (old ? "<div class='err'>하루 넘게 갱신되지 않았어요. (주말·공휴일에는 갱신되지 않아요)</div>" : "");
 };
@@ -132,6 +169,7 @@ async function refresh() {
   finally { $("refresh").disabled = false; }
 }
 $("refresh").addEventListener("click", refresh);
+$("aci").addEventListener("submit", saveCounts);
 refresh().then(go);
 </script>
 </body>
