@@ -26,6 +26,7 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
 table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:9px 14px;text-align:left;border-top:1px solid var(--line)}
 th{border-top:0;color:var(--sub);font-size:13px}
 .full{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.flag{background:var(--badbg);color:var(--bad);padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body><main>
@@ -215,17 +216,17 @@ function aci(list, saved = {}) {
     if (p.failed) h += "<div class='err'>일부 또는 전체를 새로 조회하지 못해 실제보다 적거나 이전 값일 수 있어요.</div>";
     if (p.rule) h += "<p class='sub'>" + esc(p.rule) + "</p>";
     const nat = p.name.includes("미국") ? "US" : "UK";
-    h += "<div class='wrap'><table class='sort'><tr>" + ["상품", "남은 재고", "남은 판매 가능일수", "1일 출고", "최근 7일", "최근 30일", "소비기한", "실사 입력일"].map(x => "<th>" + x + "</th>").join("") + "</tr>" +
+    h += "<div class='wrap'><table class='sort'><tr>" + ["상품", "남은 재고", "발주 상태", "남은 판매 가능일수", "1일 출고", "최근 7일", "최근 30일", "소비기한", "실사 입력일"].map(x => "<th>" + x + "</th>").join("") + "</tr>" +
       p.rows.map(r => {
         if (r.exp) expiry[p.name + "|" + r.product] ??= r.exp;
         const s = saved[nat + "|" + r.product];
         const typed = s && Number(s.qty).toLocaleString("en-US") + "개 (" + s.day.slice(5).replace("-", "/") + ")";
         const fresh = s && r.base !== typed;
         const left = r.est == null ? "-" : r.est.toLocaleString("en-US") + "개";
-        const cells = fresh ? ["다음 갱신 때 계산", "-"] :
-          [needsCheck(r) ? "⚠ " + left + " · " + r.state : left, r.left || "-"];
+        const cells = fresh ? ["다음 갱신 때 계산", "-", "-"] : [left, r.state ?? "-", r.left || "-"];
         const counted = fresh ? s.day.slice(5).replace("-", "/") : (r.base?.match(/\((.+)\)/)?.[1] ?? "-");
-        return "<tr><td>" + nameCell(r) + "</td>" + [...cells, r.d1 ?? "-", r.d7, r.d30, expiryText(p.name + "|" + r.product), counted].map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>";
+        return "<tr><td>" + nameCell(r) + "</td>" + [...cells, r.d1 ?? "-", r.d7, r.d30, expiryText(p.name + "|" + r.product), counted]
+          .map((c, i) => "<td>" + (i === 1 && !fresh && needsCheck(r) ? "<span class='flag'>" + esc(c) + "</span>" : esc(c)) + "</td>").join("") + "</tr>";
       }).join("") + "</table></div>";
   }
   return h;
@@ -238,10 +239,10 @@ function countForm(list, saved) {
     "<form id='counts'><p><label>기준일 <input type='date' name='day' value='" + today + "' required></label></p>";
   for (const p of list) {
     const nat = p.name.includes("미국") ? "US" : "UK";
-    h += "<h3>" + esc(p.name) + "</h3><div class='wrap'><table><tr><th>상품</th><th>마지막 입력</th><th>실사 수량</th><th>소비기한 (가장 빠른 날짜)</th></tr>" +
+    h += "<h3>" + esc(p.name) + "</h3><div class='wrap'><table><tr><th>상품</th><th>마지막 입력일</th><th>실사 수량</th><th>소비기한 (가장 빠른 날짜)</th></tr>" +
       p.rows.map(r => {
         const s = saved[nat + "|" + r.product];
-        return "<tr><td>" + nameCell(r) + "</td><td>" + esc(s ? s.qty + "개 (" + s.day + ")" : r.base ?? "-") +
+        return "<tr><td>" + nameCell(r) + "</td><td>" + esc(s ? s.day : r.base?.match(/\((.+)\)/)?.[1] ?? "-") +
           "</td><td><input type='number' min='0' max='9999999' step='1' style='width:8em' data-nat='" + nat + "' data-product='" + esc(r.product) + "'></td><td>" + expiryInput(p.name + "|" + r.product, r.product) + "</td></tr>";
       }).join("") + "</table></div>";
   }
