@@ -83,6 +83,7 @@ const table = (head, rows, sortable) => rows.length ? "<div class='wrap'><table"
 // 재고 표 정렬: 제목을 누르면 오름/내림차순. "판매 없음"·"-" 는 항상 아래
 function sortKey(t) {
   t = t.replace("⚠", "").trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
   if (t === "재고 없음" || t === "장부 음수") return -1;
   if (!t || t === "-" || t === "판매 없음" || t === "출고 없음" || t === "다음 갱신 때 계산") return null;
   const m = t.match(/^-?[\d,]+(\.\d+)?/);
@@ -126,23 +127,52 @@ function ship(d) {
     ["송장·배송 정체", count("송장 누락", "송장 오류", "배송 정체"), "ship-stall"], ["반품·교환", count("반품·교환"), "ship-claim"]]];
 }
 
-let incoming = {};
+let incoming = {}, expiry = {};
+async function rpc(name, body) {
+  const r = await fetch(URL_ + "/rest/v1/rpc/" + name, {method: "POST", headers: {...await authHeaders(), "Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+}
+const EXPIRY_WARN = 180;  // 이 일수 이하로 남으면 ⚠
+function expiryText(key) {
+  const day = expiry[key];
+  if (!day) return "-";
+  const left = Math.round((new Date(day) - new Date(new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Seoul"}))) / 864e5);
+  return left < 0 ? "⚠ " + day + " 지남" : left <= EXPIRY_WARN ? "⚠ " + day + " (D-" + left + ")" : day;
+}
+const expiryInput = (key, label) => "<input type='date' aria-label='" + esc(label) + " 소비기한' data-exp='" + esc(key) + "' data-old='" + esc(expiry[key] || "") + "' value='" + esc(expiry[key] || "") + "'>";
+const changedExpiry = form => [...form.querySelectorAll("input[data-exp]")].filter(i => i.value !== i.dataset.old).map(i => ({key: i.dataset.exp, day: i.value}));
+function expiryForm(places) {
+  const products = places[0]?.rows.map(r => r.product) || [];
+  return "<h3>소비기한 입력</h3><p class='sub'>여러 로트가 있으면 가장 빠른 날짜를 넣어 주세요. " + EXPIRY_WARN + "일 이하로 남으면 ⚠ 표시하고, 날짜를 비우고 저장하면 지워져요.</p>" +
+    "<form id='expiry'><div class='wrap'><table><tr><th>상품</th>" + places.map(p => "<th>" + esc(p.name) + "</th>").join("") + "</tr>" +
+    products.map(n => "<tr><td>" + esc(n) + "</td>" + places.map(p => "<td>" + expiryInput(p.name + "|" + n, p.name + " " + n) + "</td>").join("") + "</tr>").join("") +
+    "</table></div><p><button>소비기한 저장</button> <span id='expsaved' class='sub'></span></p></form>";
+}
+async function saveExpiry(e) {
+  if (e.target.id !== "expiry") return;
+  e.preventDefault();
+  const items = changedExpiry(e.target);
+  if (!items.length) { $("expsaved").textContent = "바뀐 날짜가 없어요."; return; }
+  try { await rpc("save_expiry", {p_items: items}); await refresh(); $("expsaved").textContent = items.length + "건 저장했어요."; }
+  catch (err) { $("expsaved").textContent = "저장하지 못했어요: " + err.message; }
+}
 function incomingForm(places, coming) {
   const opts = list => list.map(x => "<option>" + esc(x) + "</option>").join("");
   return "<h3>입고 예정 입력</h3><p class='sub'>입고 예정일까지는 '발주 필요' 대신 '입고 예정'으로 보여요. 날짜가 지나면 자동으로 빠지고, 수량 0으로 저장하면 지워져요.</p>" +
-    "<form id='incoming'><p><select name='wh'>" + opts(places.map(p => p.name)) + "</select> <select name='product'>" + opts(places[0]?.rows.map(r => r.product) || []) +
+    "<form id='incoming'><p><select name='product'>" + opts(places[0]?.rows.map(r => r.product) || []) +
     "</select> <input type='number' name='qty' min='0' max='9999999' placeholder='수량' style='width:8em' required> <input type='date' name='day' required> <button>저장</button> <span id='insaved' class='sub'></span></p></form>" +
-    table(["창고", "상품", "수량", "입고 예정일"], coming.map(x => [x.wh, x.product, x.qty, x.day]), true);
+    table(["상품", "수량", "입고 예정일"], coming.map(x => [x.product, x.qty, x.day]), true);
 }
 
 async function saveIncoming(e) {
   if (e.target.id !== "incoming") return;
   e.preventDefault();
-  const f = e.target.elements;
+  const f = e.target.elements, product = f.product.value;
   try {
-    const r = await fetch(URL_ + "/rest/v1/rpc/save_incoming", {method: "POST", headers: {...await authHeaders(), "Content-Type": "application/json"},
-      body: JSON.stringify({p_key: f.wh.value + "|" + f.product.value, p_qty: Number(f.qty.value), p_day: f.day.value})});
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    // 창고별로 저장했던 예전 항목은 지우고 상품 하나로 저장한다
+    for (const key of Object.keys(incoming).filter(k => k.split("|")[1] === product && k !== "all|" + product))
+      await rpc("save_incoming", {p_key: key, p_qty: 0, p_day: f.day.value});
+    await rpc("save_incoming", {p_key: "all|" + product, p_qty: Number(f.qty.value), p_day: f.day.value});
     await refresh();
     $("insaved").textContent = "저장했어요.";
   } catch (err) { $("insaved").textContent = "저장하지 못했어요: " + err.message; }
@@ -152,9 +182,9 @@ function stock(d) {
   let h = warn(d.failed) + "<p class='sub'>재고 " + when(d.checkedAt) + " · 판매량 " + when(d.salesAt) + "</p>";
   // 입고 예정(날짜가 지나면 자동으로 빠짐)과 예약판매 중인 품절은 발주 필요에서 잠시 뺀다
   const today = new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Seoul"});
-  const coming = Object.entries(incoming).map(([k, v]) => ({wh: k.split("|")[0], product: k.split("|")[1], ...v})).filter(x => x.day >= today);
+  const coming = Object.entries(incoming).map(([k, v]) => ({product: k.split("|")[1], ...v})).filter(x => x.day >= today);
   const places = d.places.map(p => ({...p, rows: p.rows.map(r => {
-    const c = coming.find(x => x.wh === p.name && x.product === r.product);
+    const c = coming.find(x => x.product === r.product);
     let state = r.state;
     if (c && (state === "발주 필요" || r.stock <= 0)) state = "입고 예정 " + c.day.slice(5) + " (" + c.qty + "개)";
     else if (r.stock <= 0 && r.waiting > 0) state = "예약판매 중 (대기 " + r.waiting + "개) · 보류";
@@ -163,10 +193,10 @@ function stock(d) {
   }).sort((a, b) => (a.state === "판매 없음") - (b.state === "판매 없음") || (sortKey(a.left || "") ?? 1e9) - (sortKey(b.left || "") ?? 1e9))}));
   const first = places.find(p => p.rows.some(r => r.state === "발주 필요"));
   for (const p of places) h += (p === first ? "<h3 id='stock-order'>" : "<h3>") + esc(p.name) + "</h3>" + (p.rule ? "<p class='sub'>" + esc(p.rule) + "</p>" : "") +
-    table(["상품", "현재 재고", "7일 평균", "30일 평균", "남은 재고", "부족", "상태"],
-      p.rows.map(r => [r.product, r.stock, r.d7, r.d30, r.left, r.short || "", r.state]), true);
+    table(["상품", "현재 재고", "7일 평균", "30일 평균", "남은 재고", "부족", "상태", "소비기한"],
+      p.rows.map(r => [r.product, r.stock, r.d7, r.d30, r.left, r.short || "", r.state, expiryText(p.name + "|" + r.product)]), true);
   if (d.unknown.length) h += "<p class='sub'>분류하지 못한 상품: " + esc(d.unknown.join(", ")) + "</p>";
-  return [h + incomingForm(d.places, coming), [["발주 필요", places.flatMap(p => p.rows).filter(r => r.state === "발주 필요").length, "stock-order"]]];
+  return [h + incomingForm(d.places, coming) + expiryForm(d.places), [["발주 필요", places.flatMap(p => p.rows).filter(r => r.state === "발주 필요").length, "stock-order"]]];
 }
 
 const needsCheck = r => r.state === "발주 필요" || r.state === "재고 업데이트 필요";
@@ -183,7 +213,7 @@ function aci(list, saved = {}) {
     if (p.failed) h += "<div class='err'>일부 또는 전체를 새로 조회하지 못해 실제보다 적거나 이전 값일 수 있어요.</div>";
     if (p.rule) h += "<p class='sub'>" + esc(p.rule) + "</p>";
     const nat = p.name.includes("미국") ? "US" : "UK";
-    h += "<div class='wrap'><table><tr>" + ["상품", "실사 재고 (입력일)", "남은 재고", "남은 판매 가능일수", "1일 출고", "최근 7일"].map(x => "<th>" + x + "</th>").join("") + "</tr>" +
+    h += "<div class='wrap'><table class='sort'><tr>" + ["상품", "실사 재고 (입력일)", "남은 재고", "남은 판매 가능일수", "1일 출고", "최근 7일", "소비기한"].map(x => "<th>" + x + "</th>").join("") + "</tr>" +
       p.rows.map(r => {
         const s = saved[nat + "|" + r.product];
         const typed = s && Number(s.qty).toLocaleString("en-US") + "개 (" + s.day.slice(5).replace("-", "/") + ")";
@@ -191,7 +221,7 @@ function aci(list, saved = {}) {
         const left = r.est == null ? "-" : r.est.toLocaleString("en-US") + "개";
         const cells = fresh ? [typed, "다음 갱신 때 계산", "-"] :
           [r.base ?? "-", needsCheck(r) ? "⚠ " + left + " · " + r.state : left, r.left || "-"];
-        return "<tr><td>" + nameCell(r) + "</td>" + [...cells, r.d1 ?? "-", r.d7].map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>";
+        return "<tr><td>" + nameCell(r) + "</td>" + [...cells, r.d1 ?? "-", r.d7, expiryText(p.name + "|" + r.product)].map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>";
       }).join("") + "</table></div>";
   }
   return h;
@@ -200,18 +230,18 @@ function aci(list, saved = {}) {
 // 실사 재고 입력: 비밀번호 없이 저장 (supabase_aci_counts.sql 의 save_aci_counts)
 function countForm(list, saved) {
   const today = new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Seoul"});
-  let h = "<h3>실사 재고 입력</h3><p class='sub'>수량을 적은 상품만 저장해요. 기준일은 그날 업무 마감 기준이고, 추정 재고는 다음 갱신(평일 09:30) 때 반영돼요.</p>" +
+  let h = "<h3>실사 재고·소비기한 입력</h3><p class='sub'>수량을 적은 상품과 바뀐 소비기한만 저장해요. 기준일은 그날 업무 마감 기준이고, 추정 재고는 다음 갱신(평일 09:30) 때 반영돼요.</p>" +
     "<form id='counts'><p><label>기준일 <input type='date' name='day' value='" + today + "' required></label></p>";
   for (const p of list) {
     const nat = p.name.includes("미국") ? "US" : "UK";
-    h += "<h3>" + esc(p.name) + "</h3><div class='wrap'><table><tr><th>상품</th><th>마지막 입력</th><th>실사 수량</th></tr>" +
+    h += "<h3>" + esc(p.name) + "</h3><div class='wrap'><table><tr><th>상품</th><th>마지막 입력</th><th>실사 수량</th><th>소비기한 (가장 빠른 날짜)</th></tr>" +
       p.rows.map(r => {
         const s = saved[nat + "|" + r.product];
         return "<tr><td>" + nameCell(r) + "</td><td>" + esc(s ? s.qty + "개 (" + s.day + ")" : r.base ?? "-") +
-          "</td><td><input type='number' min='0' max='9999999' step='1' style='width:8em' data-nat='" + nat + "' data-product='" + esc(r.product) + "'></td></tr>";
+          "</td><td><input type='number' min='0' max='9999999' step='1' style='width:8em' data-nat='" + nat + "' data-product='" + esc(r.product) + "'></td><td>" + expiryInput(p.name + "|" + r.product, r.product) + "</td></tr>";
       }).join("") + "</table></div>";
   }
-  return h + "<p><button>재고 저장</button> <span id='saved' class='sub'></span></p></form>";
+  return h + "<p><button>저장</button> <span id='saved' class='sub'></span></p></form>";
 }
 
 async function saveCounts(e) {
@@ -219,14 +249,14 @@ async function saveCounts(e) {
   const form = e.target, day = form.elements.day.value;
   const items = [...form.querySelectorAll("input[data-nat]")].filter(i => i.value !== "")
     .map(i => ({nat: i.dataset.nat, product: i.dataset.product, qty: i.value, day}));
-  if (!items.length) { $("saved").textContent = "수량을 입력해 주세요."; return; }
+  const dates = changedExpiry(form);
+  if (!items.length && !dates.length) { $("saved").textContent = "수량이나 소비기한을 입력해 주세요."; return; }
   form.querySelector("button").disabled = true;
   try {
-    const r = await fetch(URL_ + "/rest/v1/rpc/save_aci_counts", {method: "POST",
-      headers: {...await authHeaders(), "Content-Type": "application/json"}, body: JSON.stringify({p_items: items})});
-    if (!r.ok) throw new Error(r.status === 404 ? "저장 기능 설정 전이에요" : "HTTP " + r.status);
+    if (items.length) await rpc("save_aci_counts", {p_items: items});
+    if (dates.length) await rpc("save_expiry", {p_items: dates});
     await refresh();
-    $("saved").textContent = items.length + "개 상품을 저장했어요.";
+    $("saved").textContent = "저장했어요 (수량 " + items.length + "건, 소비기한 " + dates.length + "건).";
   } catch (err) {
     $("saved").textContent = "저장하지 못했어요: " + err.message;
   } finally {
@@ -256,6 +286,7 @@ $("tiles").addEventListener("click", e => { if (e.target.closest("a")?.hash === 
 const show = b => {
   let tiles = [], stamps = [], old = false;
   incoming = b.incoming?.data || {};
+  expiry = b.expiry?.data || {};
   for (const [key, id, label, render] of [["delivery", "ship", "배송", ship], ["inventory", "stock", "재고", stock]]) {
     if (!b[key]) { $(id).innerHTML = "<p class='sub'>아직 올라온 데이터가 없어요.</p>"; continue; }
     const [h, t] = render(b[key].data);
@@ -282,6 +313,7 @@ async function refresh() {
 $("refresh").addEventListener("click", refresh);
 $("aci").addEventListener("submit", saveCounts);
 $("stock").addEventListener("submit", saveIncoming);
+$("stock").addEventListener("submit", saveExpiry);
 async function start() {
   $("login").hidden = true;
   $("app").hidden = $("logout").hidden = $("refresh").hidden = false;
