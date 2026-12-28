@@ -217,6 +217,7 @@ function aci(list, saved = {}) {
     const nat = p.name.includes("미국") ? "US" : "UK";
     h += "<div class='wrap'><table class='sort'><tr>" + ["상품", "실사 재고 (입력일)", "남은 재고", "남은 판매 가능일수", "1일 출고", "최근 7일", "최근 30일", "소비기한"].map(x => "<th>" + x + "</th>").join("") + "</tr>" +
       p.rows.map(r => {
+        if (r.exp) expiry[p.name + "|" + r.product] ??= r.exp;
         const s = saved[nat + "|" + r.product];
         const typed = s && Number(s.qty).toLocaleString("en-US") + "개 (" + s.day.slice(5).replace("-", "/") + ")";
         const fresh = s && r.base !== typed;
