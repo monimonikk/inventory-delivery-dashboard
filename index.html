@@ -15,6 +15,7 @@ main{max-width:1080px;margin:0 auto;padding:28px 16px 48px}h1{font-size:24px;mar
 .tile{display:block;text-decoration:none}.tile:hover{border-color:var(--ink)}h3{scroll-margin-top:12px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .head button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer}.head button:disabled{opacity:.5}
+input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px}#login button{font:inherit;padding:7px 16px}[hidden]{display:none!important}
 .tile b{display:block;font-size:28px;color:var(--ink)}.tile.hot{background:var(--badbg)}.tile.hot b{color:var(--bad)}
 .tabs{display:flex;gap:4px;margin-top:24px;border-bottom:1px solid var(--line)}
 .tabs a{padding:9px 18px;color:var(--sub);text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
@@ -25,20 +26,50 @@ th{border-top:0;color:var(--sub);font-size:13px}
 </style>
 </head>
 <body><main>
-<div class="head"><h1>재고·배송 통합 대시보드</h1><button id="refresh" type="button">업데이트</button></div>
+<div class="head"><h1>재고·배송 통합 대시보드</h1><div><button id="refresh" type="button">업데이트</button> <button id="logout" type="button" hidden>로그아웃</button></div></div>
+<form id="login" hidden><p class="sub">허용된 계정으로 로그인해 주세요.</p>
+<p><input name="email" type="email" placeholder="이메일" autocomplete="username" required> <input name="password" type="password" placeholder="비밀번호" autocomplete="current-password" required> <button>로그인</button></p><p id="loginmsg" class="sub"></p></form>
+<div id="app" hidden>
 <div id="top" class="sub">불러오는 중…</div>
 <div id="tiles" class="tiles"></div>
 <nav class="tabs"><a href="#ship">배송</a><a href="#stock">재고</a><a href="#aci">ACI 재고·출고</a><a href="#guide">업데이트 기준</a></nav>
 <section id="ship"></section><section id="stock"></section><section id="aci"></section><section id="guide"></section>
-</main>
+</div></main>
 <script>
 const URL_ = "https://jbhscwsqaxzkafshpkfh.supabase.co", KEY = "sb_publishable_BysSZZaQRBpoUNykAKSp8g_31FjS3Zk";
 
 // 데이터 읽기: Firebase 로 옮길 때는 이 함수만 바꾼다. 반환 형식: {delivery:{data,at}, inventory:{data,at}}
 async function load() {
-  const r = await fetch(URL_ + "/rest/v1/boards?select=name,data,updated_at", {headers: {apikey: KEY}, cache: "no-store"});
+  const r = await fetch(URL_ + "/rest/v1/boards?select=name,data,updated_at", {headers: await authHeaders(), cache: "no-store"});
+  if (r.status === 401) signOut();
   if (!r.ok) throw new Error("HTTP " + r.status);
   return Object.fromEntries((await r.json()).map(x => [x.name, {data: x.data, at: x.updated_at}]));
+}
+
+// 로그인: 비밀번호는 저장하지 않고, 받은 토큰만 이 브라우저에 보관한다
+const SKEY = "dashboard-session";
+let session = JSON.parse(localStorage.getItem(SKEY) || "null");
+async function token(type, body) {
+  const r = await fetch(URL_ + "/auth/v1/token?grant_type=" + type, {method: "POST",
+    headers: {apikey: KEY, "Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+  const d = await r.json();
+  session = {access: d.access_token, refresh: d.refresh_token, until: Date.now() + (d.expires_in - 60) * 1000};
+  localStorage.setItem(SKEY, JSON.stringify(session));
+}
+function signOut() {
+  session = null; localStorage.removeItem(SKEY);
+  for (const id of ["ship", "stock", "aci", "guide", "tiles", "top"]) document.getElementById(id).innerHTML = "";
+  document.getElementById("app").hidden = document.getElementById("logout").hidden = document.getElementById("refresh").hidden = true;
+  document.getElementById("login").hidden = false;
+}
+async function authHeaders() {
+  if (session && Date.now() > session.until) {
+    try { await token("refresh_token", {refresh_token: session.refresh}); }
+    catch (e) { if (e.status === 400 || e.status === 401) signOut(); throw e; }
+  }
+  if (!session) throw new Error("로그인이 필요해요");
+  return {apikey: KEY, Authorization: "Bearer " + session.access};
 }
 
 const $ = id => document.getElementById(id);
@@ -53,10 +84,10 @@ function ship(d) {
   for (const k of [...new Set(d.issues.map(i => i.kind))]) {
     const rows = d.issues.filter(i => i.kind === k);
     const a = k.startsWith("출고 기한") ? "ship-late" : k === "반품·교환" ? "ship-claim" : "ship-stall";
-    h += "<h3" + (h.includes("id='" + a + "'") ? "" : " id='" + a + "'") + ">" + esc(k) + " · " + rows.length + "건</h3>" + table(["몰", "주문번호", "상품"], rows.map(i => [i.mall, i.id, i.item]));
+    h += "<h3" + (h.includes("id='" + a + "'") ? "" : " id='" + a + "'") + ">" + esc(k) + " · " + rows.length + "건</h3>" + table(["몰", "주문번호", "주문자", "상품"], rows.map(i => [i.mall, i.id, i.name || "-", i.item]));
   }
   h += "<h3 id='ship-unshipped'>송장 미처리 · " + d.unshipped.length + "건</h3>" +
-    table(["몰", "주문번호", "상품", "상태", "출고"], d.unshipped.map(o => [o.mall, o.id, o.item, o.status, o.due]));
+    table(["몰", "주문번호", "주문자", "상품", "상태", "출고"], d.unshipped.map(o => [o.mall, o.id, o.name || "-", o.item, o.status, o.due]));
   h += "<p class='sub'>예약구매 제외: " + esc(Object.entries(d.excluded).map(([m, n]) => m + " " + n + "건").join(", ") || "없음") + "</p>";
   const count = (...ks) => d.issues.filter(i => ks.includes(i.kind)).length;
   return [h, [["기한 경과·임박", count("출고 기한 경과", "출고 기한 임박"), "ship-late"], ["오늘까지 미처리", d.unshipped.filter(o => o.due !== "예정").length, "ship-unshipped"],
@@ -113,7 +144,7 @@ async function saveCounts(e) {
   form.querySelector("button").disabled = true;
   try {
     const r = await fetch(URL_ + "/rest/v1/rpc/save_aci_counts", {method: "POST",
-      headers: {apikey: KEY, "Content-Type": "application/json"}, body: JSON.stringify({p_items: items})});
+      headers: {...await authHeaders(), "Content-Type": "application/json"}, body: JSON.stringify({p_items: items})});
     if (!r.ok) throw new Error(r.status === 404 ? "저장 기능 설정 전이에요" : "HTTP " + r.status);
     await refresh();
     $("saved").textContent = items.length + "개 상품을 저장했어요.";
@@ -170,7 +201,21 @@ async function refresh() {
 }
 $("refresh").addEventListener("click", refresh);
 $("aci").addEventListener("submit", saveCounts);
-refresh().then(go);
+async function start() {
+  $("login").hidden = true;
+  $("app").hidden = $("logout").hidden = $("refresh").hidden = false;
+  await refresh(); go();
+}
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  $("loginmsg").textContent = "확인 중…";
+  try { await token("password", {email: f.elements.email.value.trim(), password: f.elements.password.value}); }
+  catch (err) { $("loginmsg").textContent = "로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요. (" + err.message + ")"; return; }
+  f.reset(); $("loginmsg").textContent = ""; start();
+});
+$("logout").addEventListener("click", signOut);
+session ? start() : signOut();
 </script>
 </body>
 </html>
