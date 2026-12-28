@@ -105,15 +105,21 @@ function stock(d) {
 
 const needsCheck = r => r.state === "발주 필요" || r.state === "재고 업데이트 필요";
 
-function aci(list) {
+function aci(list, saved = {}) {
   if (!list) return "<p class='sub'>아직 올라온 데이터가 없어요.</p>";
   let h = "<p class='sub'>브레인에센스 · 재고는 월 1회 입력한 실사 수량에서 출고를 뺀 추정치예요.</p>";
   const first = list.find(p => p.rows.some(needsCheck));
   for (const p of list) {
     h += (p === first ? "<h3 id='aci-alert'>" : "<h3>") + esc(p.name) + (p.at ? " <span class='sub'>(" + when(p.at) + " 조회)</span>" : "") + "</h3>";
     if (p.failed) h += "<div class='err'>일부 또는 전체를 새로 조회하지 못해 실제보다 적거나 이전 값일 수 있어요.</div>";
-    h += table(["상품", "최근 7일", "최근 30일", "실사 재고", "추정 재고", "남은 재고", "상태"],
-      p.rows.map(r => [r.product, r.d7, r.d30, r.base ?? "-", r.est ?? "-", r.left || "-", r.state ?? "-"]));
+    const nat = p.name.includes("미국") ? "US" : "UK";
+    h += table(["상품", "실사 재고 (입력일)", "남은 재고"], p.rows.map(r => {
+      const s = saved[nat + "|" + r.product];
+      const fresh = s && r.base !== Number(s.qty).toLocaleString("en-US") + "개 (" + s.day.slice(5).replace("-", "/") + ")";
+      if (fresh) return [r.product, Number(s.qty).toLocaleString("en-US") + "개 (" + s.day.slice(5).replace("-", "/") + ")", "다음 갱신 때 계산"];
+      const left = r.est == null ? "-" : r.est.toLocaleString("en-US") + "개";
+      return [r.product, r.base ?? "-", needsCheck(r) ? "⚠ " + left + " · " + r.state : left];
+    }));
   }
   return h;
 }
@@ -183,7 +189,7 @@ const show = b => {
     old = old || Date.now() - new Date(b[key].at) > 26 * 3600e3;
   }
   const a = b.inventory?.data.aci;
-  $("aci").innerHTML = aci(a) + (a ? countForm(a, b.aci_counts?.data || {}) : "");
+  $("aci").innerHTML = aci(a, b.aci_counts?.data || {}) + (a ? countForm(a, b.aci_counts?.data || {}) : "");
   $("guide").innerHTML = guide(b.inventory?.data.guide);
   if (a) tiles.push(["ACI 재고 주의", a.flatMap(p => p.rows).filter(needsCheck).length, "aci-alert"]);
   $("tiles").innerHTML = tiles.map(([l, n, a]) => "<a class='tile" + (n ? " hot" : "") + "' href='#" + a + "'><b>" + n + "</b>" + l + "</a>").join("");
