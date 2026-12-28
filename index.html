@@ -194,7 +194,7 @@ function stock(d) {
   const places = d.places.map(p => ({...p, rows: p.rows.map(r => {
     const c = coming.find(x => x.product === r.product);
     let state = r.state;
-    if (c && (state === "발주 필요" || r.stock <= 0)) state = "입고 예정 " + c.day.slice(5) + " (" + c.qty + "개)";
+    if (c && (state === "발주 필요" || r.stock <= 0)) state = "입고 예정";  // 날짜·수량은 아래 입고 예정 표에서 본다
     else if (r.stock <= 0 && r.waiting > 0) state = "예약판매 중 (대기 " + r.waiting + "개) · 보류";
     return {...r, state};
   // 남은 재고가 적은 순, 판매 없는 상품은 아래
@@ -202,7 +202,8 @@ function stock(d) {
   const first = places.find(p => p.rows.some(r => r.state === "발주 필요"));
   for (const p of places) h += (p === first ? "<h3 id='stock-order'>" : "<h3>") + esc(p.name) + "</h3>" + (p.rule ? "<p class='sub'>" + esc(p.rule) + "</p>" : "") +
     table(["상품", "현재고", "발주 상태", "남은 판매 가능일수", "1일 출고", "최근 7일", "최근 30일", "소비기한", "부족 수량"],
-      p.rows.map(r => [r.product, r.stock, badge(r.state), r.left, r.s1, r.s7, r.s30, expiryText(p.name + "|" + r.product, r.lots), r.short || ""]), true);
+      p.rows.map(r => [r.product, r.stock, badge(r.state), r.left, r.s1, r.s7, r.s30, expiryText(p.name + "|" + r.product, r.lots),
+        !r.short ? "" : r.fromBase ? r.short + " (본품 " + r.fromBase + "개)" : r.gift ? r.short + " (선물세트분 " + r.gift + " 포함)" : r.short]), true);
   if (d.unknown.length) h += "<p class='sub'>분류하지 못한 상품: " + esc(d.unknown.join(", ")) + "</p>";
   return [h + expiryForm(d.places) + incomingForm(d.places, coming), [["발주 필요", places.flatMap(p => p.rows).filter(r => r.state === "발주 필요").length, "stock-order"]]];
 }
