@@ -126,7 +126,7 @@ function ship(d) {
     table(["몰", "주문번호", "주문자", "상품", "상태", "출고"], d.unshipped.map(o => [o.mall, o.id, o.name || "-", o.item, o.status, o.due]));
   h += "<p class='sub'>예약구매 제외: " + esc(Object.entries(d.excluded).map(([m, n]) => m + " " + n + "건").join(", ") || "없음") + "</p>";
   const count = (...ks) => d.issues.filter(i => ks.includes(i.kind)).length;
-  return [h, [["기한 경과·임박", count("출고 기한 경과", "출고 기한 임박"), "ship-late"], ["오늘까지 미처리", d.unshipped.filter(o => o.due !== "예정").length, "ship-unshipped"],
+  return [h, [["기한 경과", count("출고 기한 경과"), "ship-late"], ["오늘까지 미처리", d.unshipped.filter(o => o.due !== "예정").length, "ship-unshipped"],
     ["송장·배송 정체", count("송장 누락", "송장 오류", "배송 정체"), "ship-stall"], ["반품·교환", count("반품·교환"), "ship-claim"]]];
 }
 
