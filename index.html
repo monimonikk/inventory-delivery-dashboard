@@ -227,6 +227,9 @@ function aci(list, saved = {}) {
   if (!list) return "<p class='sub'>아직 올라온 데이터가 없어요.</p>";
   let h = "<p class='sub'>브레인에센스 · 현재고는 월 1회 입력한 실사 수량에서 출고를 뺀 추정치예요.</p>";
   const first = list.find(p => p.rows.some(needsCheck));
+  const ship = list.flatMap(p => (p.issues || []).map(x => [p.name.replace("ACI ", ""), x.blno, x.goods, x.stage, x.days + "일째 (" + x.since + "부터)"]));
+  h += "<h3 id='aci-ship'>ACI 배송 이슈 · " + ship.length + "건</h3>" + table(["창고", "운송장번호", "상품", "구간", "경과"], ship, true);
+  if (list.some(p => p.trackFailed)) h += "<div class='err'>배송 추적에 실패해 이전 결과일 수 있어요.</div>";
   const daysLeft = r => sortKey(r.left || "") ?? 1e9;
   for (const p of list) {
     h += (p === first ? "<h3 id='aci-alert'>" : "<h3>") + esc(p.name) + (p.at ? " <span class='sub'>(" + when(p.at) + " 조회)</span>" : "") + "</h3>";
@@ -318,6 +321,7 @@ const show = b => {
   const a = b.inventory?.data.aci;
   $("aci").innerHTML = aci(a, b.aci_counts?.data || {}) + (a ? countForm(a, b.aci_counts?.data || {}) : "");
   $("guide").innerHTML = guide(b.inventory?.data.guide);
+  if (a) tiles.push(["ACI 배송 이슈", a.flatMap(p => p.issues || []).length, "aci-ship"]);
   if (a) tiles.push(["ACI 재고 주의", a.flatMap(p => p.rows).filter(needsCheck).length, "aci-alert"]);
   $("tiles").innerHTML = tiles.map(([l, n, a]) => "<a class='tile" + (n ? " hot" : "") + "' href='#" + a + "'><b>" + n + "</b>" + l + "</a>").join("");
   const last = Math.max(...[b.delivery, b.inventory].filter(Boolean).map(x => new Date(x.at)));
