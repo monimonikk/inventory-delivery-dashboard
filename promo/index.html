@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로모션 캘린더 대시보드</title>
+<meta name="claude:search" content="비타바이브와 브레인에센스의 2027년 프로모션 캘린더 대시보드입니다. 다가오는 6주 일정, 설 연휴가 있는 1~2월 상세 캘린더, 1~12월 연간 흐름, 몰별 활성화 제안을 한 페이지에서 보고, 진행할 프로모션을 체크해 목록을 복사할 수 있습니다. 진한 남색 머리띠와 흰 카드, 간트 차트형 일정표로 된 마케팅 캘린더입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5fa,#070f26);--ink:light-dark(#0b1f4b,#e8ecf6);--mut:light-dark(#55607a,#9aa6c2);
+--panel:light-dark(#ffffff,#0f1b3d);--line:light-dark(#dfe4ef,#22305a);--band:#0b1f4b;
+--acc:#e0115f;--vv:#d9691f;--be:#118a81;--plat:light-dark(#b9c2d6,#3a4a78);--hol:light-dark(#ffe3ec,#3b1630);--soft:light-dark(#eef1f8,#13204a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans KR",sans-serif;line-height:1.15;margin:0}
+a{color:inherit}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:28px 0 24px}
+header h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;max-width:24ch}
+header p{max-width:72ch;color:#c9d3ec;margin:12px 0 0}
+.upd{font-size:13px;color:#ffb3cf;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:20px}
+.kpi{border:1px solid #2a3f78;border-radius:8px;padding:12px 14px}
+.kpi b{display:block;font:700 24px/1.1 "Red Hat Display","Noto Sans KR",sans-serif;color:#fff}
+.kpi b em{font-style:normal;color:#ff6fa3}
+.kpi span{font-size:13px;color:#c9d3ec}
+.tabbar{position:sticky;top:0;z-index:6;background:var(--band);border-bottom:1px solid #2a3f78}
+.tabbar .wrap{display:flex;gap:6px;align-items:center;padding:8px 16px;overflow-x:auto}
+.tabbar .brand{color:#c9d3ec;font-size:13px;margin-right:10px;white-space:nowrap}
+.tabbar .tb{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:15px;min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid #3b5291}
+.tabbar .tb[aria-current=page]{background:#fff;color:var(--band);border-color:#fff}
+.edit input,.edit textarea{font:inherit;font-size:15px;width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.edit textarea{min-width:260px;resize:vertical}.edit input.n{max-width:110px;text-align:right}
+.obtn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.obtn button.primary{background:var(--band);border-color:var(--band);color:#fff;font-weight:600}
+.obtn button,.edit .del{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.grp td{border-top:2px solid var(--line)}
+.dlbox{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.dlbox[hidden]{display:none}.dlin{background:var(--panel);color:var(--ink);border-radius:12px;padding:16px;max-width:900px;width:100%}.dlin textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--soft);color:var(--ink)}.mut{color:var(--mut)}
+.seg button[disabled]{opacity:.5;cursor:not-allowed}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--acc);font-weight:600}.ok{color:#0a7a43;font-weight:600}.warn{color:#b26a00;font-weight:600}
+.pill{font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);white-space:nowrap}
+.pill.bad{background:var(--acc);border-color:var(--acc);color:#fff}.pill.good{background:#0a7a43;border-color:#0a7a43;color:#fff}.pill.q{color:var(--mut)}.pill.bq{background:#fff3d6;border-color:#e0a100;color:#7a4b00}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;align-items:end}
+.calc label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.calc select,.calc input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:14px}
+.res div{background:var(--soft);border-radius:8px;padding:10px 12px}
+.res b{display:block;font:700 22px/1.2 "Red Hat Display","Noto Sans KR",sans-serif}
+.res span{font-size:12px;color:var(--mut)}
+#pCm th,#pCm td,#pBundle th,#pBundle td{white-space:nowrap}
+#pCm thead th{background:var(--soft)}
+nav.top{background:var(--panel);border-bottom:1px solid var(--line);z-index:4}
+nav.top .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px 16px}
+nav.top a{flex:none;align-self:center;text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center}
+@media(min-width:900px){nav.top{position:sticky;top:57px}}html{scroll-padding-top:130px}
+section{margin:30px 0}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+h3{font-size:18px}
+.note{color:var(--mut);font-size:14px;margin:4px 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button,.btn{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:0;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.btn{border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.inf{color:var(--acc);font-size:12px;font-weight:600}
+.st{font-size:11px;border-radius:4px;padding:1px 6px;border:1px solid var(--line);white-space:nowrap}
+.st.est{color:var(--acc);border-color:var(--acc)}.st.ok{background:#0a7a43;border-color:#0a7a43;color:#fff}
+/* next 6 weeks */
+.wk6{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.ev{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--plat);border-radius:8px;padding:10px 12px;font-size:14px}
+.ev.vv{border-left-color:var(--vv)}.ev.be{border-left-color:var(--be)}.ev.both{border-left-color:var(--acc)}.ev.hol{border-left-color:var(--acc);background:var(--hol)}
+.ev b{display:block;font-size:15px}
+.ev .d{color:var(--mut);font-size:13px}
+.ev .dd{float:right;font-weight:700;color:var(--acc);font-size:13px}
+/* gantt */
+.gantt{min-width:780px}
+.grow{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:center;border-top:1px solid var(--line);min-height:40px}
+.grow.head{border-top:0;min-height:30px;font-size:12px;color:var(--mut)}
+.glab{font-size:13px;padding:4px 8px 4px 0;display:flex;gap:6px;align-items:center}
+.glab input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.glab label{cursor:pointer;line-height:1.3}
+.star{color:var(--acc);font-weight:700}
+.track{position:relative;height:40px}
+.track .hol{position:absolute;top:0;bottom:0;background:var(--hol)}
+.track .ln{position:absolute;top:0;bottom:0;border-left:2px dashed var(--acc);opacity:.6}
+.track .wk{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.track .now{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink)}
+.sb{position:absolute;top:9px;height:22px;border-radius:5px;font-size:11px;color:#fff;padding:0 6px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.sb.vv{background:var(--vv)}.sb.be{background:var(--be)}.sb.both{background:linear-gradient(90deg,var(--vv) 50%,var(--be) 50%)}
+.sb.plat{background:var(--plat);color:var(--ink)}
+#ygantt .sb{min-width:6px}
+.sb.ap{background:transparent;border:2px dashed var(--acc);color:var(--acc);top:12px;height:16px}
+.sb.est{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.35) 6px 9px)}
+.grow.sel .glab label{font-weight:600}
+.grow.sel .sb:not(.plat){box-shadow:0 0 0 2px var(--acc)}
+.ticks{position:relative;height:30px}
+.ticks span{position:absolute;top:6px;white-space:nowrap}
+.ticks span.m{font-weight:600;color:var(--ink)}
+.grp{grid-column:1/-1;font:600 13px/1 "Red Hat Text","Noto Sans KR",sans-serif;color:var(--mut);padding:14px 0 6px}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.pc.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.pc h3{font-size:19px}
+.pc .meta{font-size:13px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line)}
+.tag.vv{background:var(--vv);border-color:var(--vv);color:#fff}.tag.be{background:var(--be);border-color:var(--be);color:#fff}
+.tag.pick{background:var(--acc);border-color:var(--acc);color:#fff}
+.pc dl{margin:0;display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 10px;font-size:14px}
+.pc dt{color:var(--mut)}.pc dd{margin:0}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600;font-size:14px;cursor:pointer;margin-top:auto}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+/* year */
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.mo{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.mo h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mo h3 small{font:400 13px "Red Hat Text","Noto Sans KR",sans-serif;color:var(--mut)}
+.mo ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.mo li{margin:4px 0}
+.mo .pr{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.mo .pr div{margin:6px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+/* malls */
+.clip{display:inline-block;max-width:16em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;cursor:pointer}
+.clip.open{white-space:normal;max-width:none}
+.mgrp{margin:18px 0 6px;font-size:15px}
+td.code{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:120px repeat(7,minmax(64px,1fr));gap:4px;min-width:620px}
+.pgrid div{padding:9px 6px;font-size:13px;text-align:center;border-radius:4px}
+.pgrid .h{font-weight:600;color:var(--mut)}.pgrid .b{text-align:left;font-weight:600}
+.p1{background:var(--acc);color:#fff;font-weight:600}.p2{background:var(--ink);color:var(--panel)}.p3{background:var(--soft);color:var(--mut)}.na{color:var(--mut)}
+.mall{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.mall .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mall .who{font-size:14px;margin:8px 0}
+.mall .now{background:var(--soft);border-radius:6px;padding:8px 10px;font-size:14px}
+.mall .now b{display:block;font-size:12px;color:var(--mut)}
+.mall ol{margin:10px 0 0;padding-left:20px}.mall li{margin:0 0 10px;font-size:14px}
+.cat{font-size:12px;font-weight:600;color:var(--acc);margin-right:6px}
+.why{display:block;font-size:13px;color:var(--mut)}
+.common{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.common div{background:var(--panel);border-left:4px solid var(--acc);border-radius:6px;padding:10px 14px;font-size:14px}
+.common b{display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.mine{position:sticky;bottom:0;background:var(--band);color:#fff;padding:10px 0;margin-top:30px;z-index:5}
+.mine .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.mine .btn{background:transparent;color:#fff;border-color:#3b5291}.mine .btn.pri{background:var(--acc);border-color:var(--acc)}
+#msg{font-size:13px;color:#ffb3cf}
+details{font-size:14px;color:var(--mut)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
+details li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="tabbar"><div class="wrap">
+  <span class="brand">비타바이브 · 브레인에센스</span>
+  <a href="#promo" class="tb" data-t="promo">프로모션</a>
+  <a href="#price" class="tb" data-t="price">가격 · 공헌이익</a>
+  <a href="#mall" class="tb" data-t="mall">몰별 현황</a>
+  <a href="#ops" class="tb" data-t="ops">브랜드 운영 기준</a>
+</div></div>
+<div id="tab-promo">
+<header>
+  <div class="wrap">
+    <h1>설 선물은 2월 2일에 끝납니다. 1월 18일부터 2주가 올해 첫 승부입니다</h1>
+    <p>비타바이브·브레인에센스의 2027년 프로모션 캘린더입니다. 가까운 6주와 1~2월은 자세히, 3~12월은 흐름 위주로 정리했고, 몰별 활성화 제안도 함께 담았습니다. ★는 추천안이고, 체크한 목록은 아래 버튼으로 복사할 수 있습니다.</p>
+    <p class="upd" id="upd"></p>
+    <div class="kpis">
+      <div class="kpi"><b>2월 6~9일</b><span>설 연휴 (설날 2월 7일)</span></div>
+      <div class="kpi"><b>2월 2~3일</b><span>국내 택배 마감 예상 (추정)</span></div>
+      <div class="kpi"><b><em>3.0배</em></b><span>2026년 설 직전 2월 쿠팡 유산균 매출 (1월 대비)</span></div>
+      <div class="kpi"><b>9월 15일</b><span>2027년 추석 (연휴 9월 14~16일)</span></div>
+    </div>
+  </div>
+</header>
+<nav class="top"><div class="wrap">
+  <div class="seg" role="group" aria-label="브랜드" style="flex:none">
+    <button type="button" data-f="all" aria-pressed="true">전체</button>
+    <button type="button" data-f="vv" aria-pressed="false">비타바이브</button>
+    <button type="button" data-f="be" aria-pressed="false">브레인에센스</button>
+  </div>
+  <a href="#calc">손익 계산</a><a href="#next">다가오는 6주</a><a href="#near">1~2월 상세</a><a href="#year">연간 흐름</a><a href="#malls">몰별 제안</a><a href="#refs">레퍼런스</a><a href="#log">업데이트 기록</a>
+</div></nav>
+
+<main class="wrap">
+  <section id="calc">
+    <h2>프로모션 손익 계산</h2>
+    <p class="note">상품·묶음과 몰을 고르고 할인율과 쿠폰 부담액을 넣으면 행사가의 공헌이익을 바로 보여줍니다. 기준가와 수수료는 가격 탭과 같은 값입니다.</p>
+    <div class="card">
+      <div class="calc">
+        <label>상품 · 묶음<select id="cProd"></select></label>
+        <label>몰<select id="cMall"></select></label>
+        <label>할인율(%)<input id="cDisc" type="number" inputmode="decimal" min="0" max="90" step="1" value="10"></label>
+        <label>쿠폰 등 추가 부담(원)<input id="cCoup" type="number" inputmode="numeric" min="0" step="100" value="0"></label>
+      </div>
+      <div class="res" id="cRes"></div>
+    </div>
+  </section>
+  <section id="next">
+    <h2>다가오는 6주</h2>
+    <p class="note" id="nextNote">오늘부터 6주 안에 시작하거나 진행 중인 몰 행사와 제안 프로모션입니다. 날짜는 페이지를 여는 날 기준으로 바뀝니다.</p>
+    <div class="wk6" id="wk6"></div>
+  </section>
+
+  <section id="near">
+    <h2>1~2월 상세 캘린더</h2>
+    <p class="note">분홍 점선은 몰 행사 신청 기간, 회색 막대는 진행 기간이고, 빗금은 아직 공지 전이라 2026년 일정으로 추정한 날짜입니다. 색 막대는 제안 프로모션이고, 분홍 칸은 연휴, 점선은 국내 택배 마감 예상일입니다.</p>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="보기">
+        <button type="button" data-v="all" aria-pressed="true">모든 후보</button>
+        <button type="button" data-v="pick" aria-pressed="false">★ 추천만</button>
+        <button type="button" data-v="sel" aria-pressed="false">내가 고른 것</button>
+      </div>
+      <button type="button" class="btn" id="usePicks">★ 추천안 전부 체크</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--vv)"></i>비타바이브</span><span><i style="background:var(--be)"></i>브레인에센스</span>
+      <span><i style="background:linear-gradient(90deg,var(--vv) 50%,var(--be) 50%)"></i>두 브랜드</span>
+      <span><i style="border:2px dashed var(--acc)"></i>몰 행사 신청 기간</span><span><i style="background:var(--plat)"></i>몰 행사 진행</span><span><i style="background:var(--hol)"></i>연휴</span>
+    </div>
+    <div class="card scroll" style="margin-top:10px"><div class="gantt" id="gantt"></div></div>
+    <h3 style="margin:22px 0 4px">1~2월 프로모션 후보</h3>
+    <p class="note">근거는 출처에서 확인한 내용이고, <span class="inf">추정</span>은 제가 판단한 부분입니다. 타사 효율(매출, 전환율)은 공개 자료가 없어 행사 방식만 참고했습니다.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="year">
+    <h2>2027년 연간 흐름</h2>
+    <p class="note">위쪽은 몰 행사(2026년 기준 추정), 아래쪽 색 막대는 몰 행사와 상관없이 두 브랜드에 잘 맞는 시즌·기념일 프로모션 거리입니다. 막대에 마우스를 올리면 아이디어가 보입니다. 월별 카드에 거리와 추천 방향을 함께 적었고, 6주 전부터 1~2월처럼 자세히 채워 넣겠습니다.</p>
+    <div class="card scroll"><div class="gantt" id="ygantt"></div></div>
+    <div class="months" id="months" style="margin-top:14px"></div>
+  </section>
+
+  <section id="malls">
+    <h2>몰별 활성화 제안</h2>
+    <p class="note">비타바이브는 2026년 몰별 매출 비중을, 브레인에센스는 몰 성향과 현재 상품 상태를 근거로 했습니다. 카카오 선물하기는 진행이 어려워 제외했습니다.</p>
+    <div class="card scroll"><div class="pgrid" id="pgrid"></div></div>
+    <div class="legend" style="margin:8px 0 18px"><span><i style="background:var(--acc)"></i>지금 바로</span><span><i style="background:var(--ink)"></i>다음 순서</span><span><i style="background:var(--soft)"></i>여유 있을 때</span></div>
+    <h3>두 브랜드 공통으로 지킬 것</h3>
+    <div class="common" id="common" style="margin:10px 0 22px"></div>
+    <h3>비타바이브</h3>
+    <p class="note">2026년 매출 비중: 자사몰 PPL 32.5%, 스마트스토어 29.3%, 쿠팡 22.1%, 자사몰 일반 7.9%. 제품은 유산균 34.5%, 혈당필름 26.7%, 작두콩차 25.8%.</p>
+    <div class="cards" id="vvMalls"></div>
+    <h3 style="margin-top:22px">브레인에센스</h3>
+    <p class="note">구매대행이라 각 몰에서는 해외직구 카테고리로만 판매하고 행사에 참여할 수 있습니다. 자사몰 주력은 타임헬스 트레온산 마그네슘(구매평 4,779개)이고, 배송비는 9,000원입니다.</p>
+    <div class="cards" id="beMalls"></div>
+  </section>
+
+  <section id="refs">
+    <h2>타사 건강기능식품 레퍼런스 (2026년 설)</h2>
+    <div class="card"><table class="stack"><thead><tr><th>브랜드</th><th>채널</th><th>타이틀</th><th>방식</th></tr></thead><tbody id="refT"></tbody></table></div>
+    <h3 style="margin:22px 0 8px">몰 행사 일정 기준</h3>
+    <div class="card"><table class="stack"><thead><tr><th>몰</th><th>행사</th><th>2026 실제</th><th>2027 신청</th><th>2027 진행</th><th>방식</th></tr></thead><tbody id="platT"></tbody></table></div>
+  </section>
+
+  <section id="log">
+    <h2>업데이트 기록</h2>
+    <div class="card"><ul id="logList" style="margin:0;padding-left:18px"></ul></div>
+    <details style="margin-top:12px"><summary>출처와 집계 기준</summary><ul id="src"></ul>
+      <ul><li>비타바이브 수치는 2026 제품별 매출 보고서(바이크앤코 통합 대시보드)에서 가져왔습니다. 2026년 2월 유산균: 스마트스토어 10,630,800원(1월 5,728,600원), 쿠팡 8,801,830원(1월 2,934,880원). 2026년 1월 컬리케일 스마트스토어 5,160,960원(2월 1,392,800원).</li>
+      <li>체크한 내용은 이 기기 브라우저에만 저장되고 다른 사람에게는 보이지 않습니다.</li></ul>
+    </details>
+  </section>
+</main>
+
+<div class="mine" id="mineBar"><div class="wrap">
+  <span id="cnt">선택한 프로모션 0개</span><span id="msg" aria-live="polite"></span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="clear">선택 지우기</button><button type="button" class="btn pri" id="copy">선택 목록 복사</button></span>
+</div></div>
+</div><!-- /tab-promo -->
+<div id="tab-price" hidden>
+<header>
+  <div class="wrap">
+    <h1>브레인에센스 1개 구성은 물류비 때문에 쿠팡에서 대부분 적자이고, 2개부터 이익이 납니다</h1>
+    <p>보내주신 기준가표의 상시판매가에서 원가+물류비 합계와 몰별 추정 수수료(대시보드 정산 탭)를 빼서 공헌이익을 계산했습니다. 비타바이브는 1개부터 20~60%대가 남습니다. 비타바이브는 자사몰·스마트스토어·쿠팡, 브레인에센스는 전 몰 기준입니다.</p>
+    <p class="upd" id="pUpd"></p>
+    <div class="kpis" id="pKpi"></div>
+  </div>
+</header>
+<nav class="top"><div class="wrap">
+  <div class="seg" role="group" aria-label="브랜드" style="flex:none">
+    <button type="button" data-pf="be" aria-pressed="true">브레인에센스</button>
+    <button type="button" data-pf="vv" aria-pressed="false">비타바이브</button>
+  </div>
+  <a href="#p-prod">제품별 공헌이익</a><a href="#p-check">현재가 확인</a><a href="#p-fee">수수료</a><a href="#p-next">운영 방법 제안</a>
+</div></nav>
+<main class="wrap">
+  <section id="p-prod">
+    <h2>제품별 번들 가격과 공헌이익</h2>
+    <p class="note">공헌이익 = 상시판매가 − (원가 + 물류비). 보내주신 기준가표의 모든 번들입니다. 브레인에센스는 고객이 내는 배송비 9,000원을 매출에 더했습니다(체크를 끄면 빼고 봅니다). 몰 수수료는 빼지 않은 금액이고, 몰별 수수료 후 공헌이익은 몰별 현황 탭에 있습니다. 비타바이브는 전 상품 무료배송, 물류비 주문당 3,000원 포함입니다.</p>
+    <div class="obtn">
+      <select id="pSel" aria-label="상품명 필터" style="font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);max-width:100%"></select>
+      <input id="pQ" type="search" placeholder="상품명으로 찾기" aria-label="상품명으로 찾기" style="font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);flex:1;min-width:160px">
+    </div>
+    <div class="obtn">
+      <button type="button" id="pDl" class="primary">이 브랜드 표 내려받기 (CSV)</button>
+      <button type="button" id="pDlAll">두 브랜드 모두 내려받기</button>
+      <label class="chk"><input type="checkbox" id="withShip" checked>브레인에센스 고객 배송비 9,000원을 매출에 더해서 보기</label>
+    </div>
+    <div class="card scroll"><table id="pProd"></table></div>
+  </section>
+
+  <section id="p-check">
+    <h2>기준가와 다른 판매가</h2>
+    <p class="note" id="pCheckNote"></p>
+    <div class="card scroll"><table class="stack"><thead><tr><th>브랜드</th><th>상품 · 옵션</th><th class="num">기준가</th><th class="num">자사몰</th><th class="num">쿠팡</th><th class="num">스마트스토어</th><th>상태</th></tr></thead><tbody id="pCheck"></tbody></table></div>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="onlyDiff" checked>다르거나 확인이 필요한 것만 보기</label>
+  </section>
+
+  <section id="p-fee">
+    <h2>몰별 수수료 기준</h2>
+    <p class="note">대시보드 정산 탭의 채널별 추정 수수료율입니다(부가세·카테고리에 따라 실제와 다를 수 있음). 0%로 비어 있는 채널은 대시보드에서 값을 채워야 정확해집니다.</p>
+    <div class="card"><table class="stack"><thead><tr><th>몰</th><th class="num">수수료율</th><th>메모</th></tr></thead><tbody id="pFee"></tbody></table></div>
+  </section>
+
+  <section id="p-next">
+    <h2>운영 방법 제안 (후순위)</h2>
+    <div class="ideas" id="pIdeas"></div>
+  </section>
+</main>
+</div><!-- /tab-price -->
+<div id="tab-mall" hidden>
+<header>
+  <div class="wrap">
+    <h1>몰별 상품·옵션 코드와 가격, 상품 페이지</h1>
+    <p>몰을 고르면 그 몰의 상품·옵션별 코드, 현재 판매가, 기준가, 수수료 후 공헌이익, 상품 페이지 링크가 나옵니다. 링크를 누르면 해당 상품 페이지로 이동합니다.</p>
+    <p class="upd" id="mUpd"></p>
+  </div>
+</header>
+<nav class="top"><div class="wrap">
+  <div class="seg" role="group" aria-label="브랜드" id="mBrand" style="flex:none">
+    <button type="button" data-mb="be" aria-pressed="true">브레인에센스</button>
+    <button type="button" data-mb="vv" aria-pressed="false">비타바이브</button>
+  </div>
+  <div class="seg" role="group" aria-label="몰" id="mSeg" style="flex-wrap:wrap"></div>
+</div></nav>
+<main class="wrap">
+  <section id="m-list">
+    <h2 id="mTitle"></h2>
+    <p class="note" id="mNote"></p>
+    <div class="obtn">
+      <select id="mP" aria-label="상품 고르기" style="font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);max-width:100%"></select>
+      <input id="mQ" type="search" placeholder="상품명으로 찾기" aria-label="상품명으로 찾기" style="font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);flex:1;min-width:180px">
+      <button type="button" id="mDl" class="primary">보이는 표 내려받기 (CSV)</button>
+      <button type="button" id="mDlAll">이 브랜드 전체 몰 내려받기</button>
+    </div>
+    <div id="mTable"></div>
+  </section>
+</main>
+</div><!-- /tab-mall -->
+
+<div id="tab-ops" hidden>
+<header>
+  <div class="wrap">
+    <h1>브랜드·몰별 운영 기준</h1>
+    <p>몰마다 다르게 운영하는 가격 규칙과 리뷰 적립금 같은 특이사항입니다. 평소에는 고정되어 있고, "수정하기"를 눌러야 고칠 수 있습니다.</p>
+    <div class="obtn"><button type="button" id="oEdit" class="primary">수정하기</button><span class="note" id="oDraft" role="status"></span></div>
+    <p class="upd" id="oUpd"></p>
+  </div>
+</header>
+<main class="wrap">
+  <section id="o-rules">
+    <h2>운영 특이사항</h2>
+    <div class="card scroll"><table class="stack edit"><thead><tr><th>브랜드</th><th>몰</th><th>항목</th><th>기준</th><th></th></tr></thead><tbody id="oRules"></tbody></table></div>
+    <div class="obtn editonly" hidden><button type="button" id="oAdd">+ 특이사항 추가</button></div>
+  </section>
+  <section id="o-review">
+    <h2>비타바이브 스마트스토어 리뷰 적립금</h2>
+    <p class="note">상품별 일반 리뷰·포토 리뷰 적립금(원)입니다.</p>
+    <div class="card scroll"><table class="stack edit"><thead><tr><th>상품</th><th class="num">일반 리뷰</th><th class="num">포토 리뷰</th></tr></thead><tbody id="oReview"></tbody></table></div>
+  </section>
+  <section class="editonly" hidden>
+    <div class="obtn">
+      <button type="button" id="oDone" class="primary">수정 마치기</button>
+      <button type="button" id="oCopy">고친 내용 복사</button>
+      <button type="button" id="oReset">처음 값으로 되돌리기</button>
+      <span class="note" id="oMsg" role="status"></span>
+    </div>
+    <p class="note">고친 내용은 이 브라우저에 초안으로만 남고, 페이지에는 아래 등록된 기준이 계속 보입니다. 팀 모두에게 반영하려면 "고친 내용 복사"를 눌러 채팅에 붙여 주세요.</p>
+  </section>
+</main>
+</div><!-- /tab-ops -->
+
+
+
+<!-- ===== 주간 업데이트는 이 DATA 블록만 고칩니다 ===== -->
+<script>
+window.DATA={
+updated:'2026-12-29',
+// 브랜드별 입점 몰: 브랜드를 고르면 이 몰의 행사만 보입니다
+brandMalls:{vv:['쿠팡','네이버','자사몰','전 몰'],be:['쿠팡','네이버','자사몰','G마켓·옥션','11번가','롯데온','카카오','G마켓·롯데온','전 몰']},
+log:[
+ ['2026-12-30','몰별 현황: 상품번호가 같은 옵션은 상품번호·상품명·링크 칸을 하나로 합쳐 표시.'],
+ ['2026-12-30','브레인에센스 자사몰 옵션별 판매가를 기준가표로 채움(비타바이브 상품 포함).'],
+ ['2026-12-30','몰별 현황에 브레인에센스 G마켓·옥션·11번가·롯데온 추가(기준가 = 자사몰+10%, 수수료 13%), 비바마인드 삭제.'],
+ ['2026-12-30','가격 · 공헌이익 표에도 상품명 필터(목록·검색) 추가.'],
+ ['2026-12-30','브레인에센스 공헌이익에 고객 배송비 9,000원 매출 포함(몰별 현황, 가격 탭 기본값).'],
+ ['2026-12-30','몰별 현황 표 정리: 몰·브랜드 열 빼고 상품명·옵션·코드를 칸별로 나눔, 상품명 줄임·펼치기, 상품 고르기 필터 추가.'],
+ ['2026-12-30','비타바이브 스스 리뷰 적립금 새 기준 등록: 컬리케일 100/300, 작두콩차·자허블 200/500, 유산균·혈당필름 500/1000 (스토어 변경 1/4 예정).'],
+ ['2026-12-30','몰별 현황을 브랜드별로 나누고 몰 선택·전체 내려받기 추가. 스마트스토어 상품 페이지 링크 채움.'],
+ ['2026-12-30','가격 탭: 브랜드 토글, 제품별 전 번들 가격·공헌이익·이익률 표와 CSV 내려받기로 변경. 몰별 현황 탭 추가(몰별 상품·옵션 코드, 판매가, 기준가 차이, 수수료 후 공헌이익, 상품 페이지 링크).'],
+ ['2026-12-30','혈당필름 선물세트 1세트 기준가를 56,000원으로 변경.'],
+ ['2026-12-30','베르베린 쿠팡 2~4개 3,000원 쿠폰 빠짐 확인, 추가 필요로 표시.'],
+ ['2026-12-30','혈당필름 선물세트 기준가 확정: 1세트 54,000원, 2세트 105,900원.'],
+ ['2026-12-29','스마트스토어 두 스토어 내보내기로 상품번호 채우고 가격 대조. 쿠팡 상품번호는 Wing 내보내기 기준으로 보강. 상세페이지 링크 추가.'],
+ ['2026-12-29','쿠팡 전 옵션 다시 확인(최종 판매가·쿠폰 표시). 베르베린 기준가 89,300/126,900/159,800/192,700원 반영, 비타바이브 쿠팡 +1,500원·쿠폰 기준 추가, 혈당필름 2개는 프로모션으로 표시.'],
+ ['2026-12-29','판매 종료 4종 제외, 슬립칵테일 3종 세트는 기존 판매가로 추가, 베르베린 2개는 쿠팡 운영 기준(86,600원)과 비교.'],
+ ['2026-12-29','가격 탭을 보내주신 기준가표(원가+물류비 합계 기준)로 다시 계산. 브레인에센스 묶음 전체, 나이트 타임 콤플렉스 추가, 작두콩차 3개 34,900원·6개 65,800원 반영.'],
+ ['2026-12-29','베르베린 기준가 47,000원 반영. 작두콩차 3·6개는 대시보드 기준가 자체를 확인할 항목으로 표시.'],
+ ['2026-12-29','브랜드 운영 기준은 평소 고정, 수정하기 버튼을 눌러야 고칠 수 있게 변경.'],
+ ['2026-12-29','자몽허니블랙티 소비자가 20,000원, 3개 36,600원·5개 59,600원 묶음 기준가 추가.'],
+ ['2026-12-29','브랜드 운영 기준 탭 추가(브레인에센스 쿠팡 다번들·외부 몰 +10%, 비타바이브 스스 리뷰 적립금, 칸에서 바로 수정). 자몽허니블랙티 기준가 13,700원 반영. 브레인에센스 외부 몰 공헌이익을 +10% 판매가로 다시 계산.'],
+ ['2026-12-29','맨 위에 프로모션·가격 탭 추가. 가격 탭: 대시보드 기준가(상시판매가)·원가·물류비와 정산 탭 추정 수수료로 몰별 공헌이익, 자사몰·쿠팡 현재가 대조, 상품코드. 프로모션 탭에 손익 계산기 추가. 공통 주의사항 1~3번과 앳나인 심의 항목 삭제.'],
+ ['2026-12-29','브레인에센스는 구매대행이라 해외직구 카테고리 행사만 참여하는 것으로 수정. 헬시페스타는 비타바이브만, 광군제·블랙프라이데이·프라임데이 등 해외직구 성수기 추가.'],
+ ['2026-12-29','연간 흐름에 몰 행사 외 시즌·기념일 프로모션 거리 22개 추가 (수능 11/18, 복날 7/20·7/30·8/9 확정, 세계 수면의 날 3/19는 추정).'],
+ ['2026-12-29','다가오는 6주: 자체 제안 프로모션 제외, 몰 행사 신청 기간과 진행 기간을 나누고 D-데이를 신청 기준으로 변경. 신청 기간은 G마켓 셀러 모집 사례(행사 3~1주 전) 기준 추정.'],
+ ['2026-12-29','브랜드를 고르면 입점 몰 행사만 보이도록 변경.'],
+ ['2026-12-29','첫 버전: 1~2월 상세 캘린더, 연간 흐름, 몰별 제안 통합. 카카오 선물하기 후보 제외. 2027년 몰 행사는 모두 2026년 기준 추정.']
+],
+holidays:[
+ ['신정','2027-01-01','2027-01-03'],['설 연휴','2027-02-06','2027-02-09'],['삼일절','2027-02-27','2027-03-01'],
+ ['노동절·어린이날','2027-05-01','2027-05-05'],['부처님오신날','2027-05-13','2027-05-13'],['제헌절','2027-07-17','2027-07-19'],
+ ['광복절','2027-08-14','2027-08-16'],['추석 연휴','2027-09-14','2027-09-16'],['개천절','2027-10-02','2027-10-04'],
+ ['한글날','2027-10-09','2027-10-11'],['성탄절','2027-12-25','2027-12-27']
+],
+marks:[['국내 택배 마감 예상(설)','2027-02-03'],['국내 택배 마감 예상(추석)','2027-09-09'],['블랙프라이데이','2027-11-26']],
+// p: 몰, n: 행사명, ap: 신청 기간(셀러 모집/MD 제안 마감), apSt: 신청 기간 추정|확정, s/e: 2027 진행 기간, st: 추정|확정, base: 2026 실제, how: 방식, src: 출처 키
+plat:[
+ {p:'11번가',n:'월간 십일절 (매월)',s:'2027-01-01',e:'2027-01-11',ap:['2026-12-04','2026-12-22'],apSt:'추정',st:'추정',base:'매월 1~11일',how:'매월 1~11일 쿠폰 행사',src:['m11']},
+ {p:'롯데온',n:'새해 기획전',s:'2027-01-01',e:'2027-01-11',ap:['2026-12-04','2026-12-22'],apSt:'추정',st:'추정',base:'2026.1.1~1.11',how:'전 제품 무료배송, 최대 10% 즉시할인',src:['lNew']},
+ {p:'네이버',n:'헬시페스타',s:'2027-01-11',e:'2027-01-17',ap:['2026-12-14','2027-01-01'],apSt:'추정',st:'추정',base:'~2026.1.18',how:'건기식 840여 개, 최대 86%, 앱 쿠폰 최대 20%',src:['nHealth']},
+ {p:'G마켓·옥션',n:'설 빅세일',s:'2027-01-18',e:'2027-02-02',ap:['2026-12-25','2027-01-10'],apSt:'추정',st:'추정',base:'~2026.2.12',how:'매일 자정 특가딜 6개, 최대 75%',src:['g11']},
+ {p:'네이버',n:'설날+세일',s:'2027-01-18',e:'2027-02-02',ap:['2026-12-21','2027-01-08'],apSt:'추정',st:'추정',base:'2026.1.28~2.12',how:'매일 자정 5% 선착순 쿠폰, 멤버십 10% 쿠폰',src:['nSeol']},
+ {p:'11번가',n:'설 프로모션',s:'2027-01-20',e:'2027-02-03',ap:['2026-12-23','2027-01-10'],apSt:'추정',st:'추정',base:'~2026.2.13',how:'3만원대 가성비 선물 무료포장, 릴레이 브랜드 할인',src:['g11']},
+ {p:'롯데온',n:'온마음 설',s:'2027-01-22',e:'2027-02-01',ap:['2026-12-25','2027-01-12'],apSt:'추정',st:'추정',base:'~2026.2.11',how:'최대 20% 쿠폰, 대량구매관',src:['lSeol']},
+ {p:'쿠팡',n:'설 프로모션',s:'2027-01-23',e:'2027-02-07',ap:['2026-12-26','2027-01-13'],apSt:'추정',st:'추정',base:'2025.1.14~1.29',how:'최대 50%, 브랜드데이, 라이브 한정 할인',src:['cSeol']},
+ {p:'쿠팡',n:'설 후 할인·식단 관리전',s:'2027-02-12',e:'2027-02-15',ap:['2027-01-15','2027-02-02'],apSt:'추정',st:'추정',base:'2025.2.3~2.9',how:'최대 50%, 와우회원',src:['cWow','cDiet']},
+ {p:'네이버',n:'가정의달+세일',s:'2027-04-26',e:'2027-05-08',ap:['2027-03-29','2027-04-16'],apSt:'추정',st:'추정',base:'~2026.5.8',how:'멤버십 쿠폰 3종, 최대 7만원',src:['may']},
+ {p:'11번가',n:'그랜드 십일절 (5월)',s:'2027-05-06',e:'2027-05-16',ap:['2027-04-08','2027-04-26'],apSt:'추정',st:'추정',base:'2026.5.6~5.16',how:'카테고리 특가, 라이브',src:['may']},
+ {p:'G마켓·옥션',n:'빅스마일데이 (5월)',s:'2027-05-06',e:'2027-05-19',ap:['2027-04-12','2027-04-28'],apSt:'추정',st:'추정',base:'2026.5.6~5.19',how:'회차당 판매자 약 3만, 라이브 확대',src:['may']},
+ {p:'롯데온',n:'뷰티 세일 (5월)',s:'2027-05-07',e:'2027-05-20',ap:['2027-04-09','2027-04-27'],apSt:'추정',st:'추정',base:'2026.5.7~5.20',how:'브랜드 추가 할인, 사은품',src:['may']},
+ {p:'쿠팡',n:'건강식품페어',s:'2027-08-16',e:'2027-08-22',ap:['2027-07-19','2027-08-06'],apSt:'추정',st:'추정',base:'2026.8.18~8.23',how:'와우회원, 건기식 5천여 개, 최대 30%',src:['cHealth']},
+ {p:'전 몰',n:'추석 기획전',s:'2027-08-23',e:'2027-09-09',ap:['2027-07-26','2027-08-13'],apSt:'추정',st:'추정',base:'2026 추석 9.25 기준 10일 앞당김',how:'설과 같은 구조의 선물 기획전',src:[]},
+ {p:'롯데온',n:'온세상 쇼핑 페스타',s:'2027-10-11',e:'2027-10-20',ap:['2027-09-13','2027-10-01'],apSt:'추정',st:'추정',base:'2026.10월 ~21일',how:'매일 최대 20% 쿠폰, 최대 30% 적립',src:['lOct']},
+ {p:'네이버',n:'넾다세일',s:'2027-10-25',e:'2027-11-07',ap:['2027-09-27','2027-10-15'],apSt:'추정',st:'추정',base:'2026.10.26~11.8',how:'5·7·10% 쿠폰, 최대 7만원',src:['nNov']},
+ {p:'11번가',n:'그랜드 십일절 (11월)',s:'2027-11-01',e:'2027-11-11',ap:['2027-10-04','2027-10-22'],apSt:'추정',st:'추정',base:'2026.11.1~11.11',how:'4만원 이상 3천원 쿠폰 등, 사전예약',src:['nov']},
+ {p:'롯데온',n:'블랙온세일',s:'2027-11-01',e:'2027-11-08',ap:['2027-10-04','2027-10-22'],apSt:'추정',st:'추정',base:'2026.11.1~11.8',how:'최대 20% 쿠폰 + 9% 중복, 첫구매 17%',src:['lBlk']},
+ {p:'G마켓·옥션',n:'빅스마일데이 (11월)',s:'2027-11-02',e:'2027-11-13',ap:['2027-10-09','2027-10-25'],apSt:'추정',st:'추정',base:'2026.11.2~11.13',how:'특가 약 3천 개',src:['nov']},
+ {p:'쿠팡',n:'와우 멤버스데이',s:'2027-11-02',e:'2027-11-08',ap:['2027-10-05','2027-10-23'],apSt:'추정',st:'추정',base:'2026.11.2~11.8',how:'최대 70%, 하루 2번 선착순 쿠폰',src:['nov']},
+ {p:'G마켓·롯데온',n:'블랙프라이데이',s:'2027-11-22',e:'2027-11-30',ap:['2027-10-29','2027-11-14'],apSt:'추정',st:'추정',base:'~2026.11.30',how:'G마켓 7% 중복 쿠폰, 롯데온 10% 중복 쿠폰',src:['blk']}
+],
+// 1~2월 상세 후보. b: vv|be|both, pick: 추천
+near:[
+ {id:'v1',b:'vv',pick:1,t:'새해 리셋 4주 루틴',s:'2027-01-01',e:'2027-01-14',malls:'자사몰 · 쿠팡 · 스마트스토어',prod:'혈당필름, 작두콩차, 컬리케일',
+  how:'혈당필름 1 + 작두콩차 3 묶음 "4주 리셋 세트" 기간 한정가, 2개 이상 구매 시 추가 할인(듀오락 2개 21% 방식 참고).',
+  why:'2026년 1월 스마트스토어 컬리케일 매출이 516만원으로 2월의 3.7배였습니다. 새해 관리 수요가 1월 초에 몰립니다.',ref:['vv','kg','m11','lNew']},
+ {id:'v2',b:'vv',pick:1,t:'헬시페스타 유산균 특가',s:'2027-01-11',e:'2027-01-17',malls:'스마트스토어',prod:'유산균',
+  how:'네이버 건강식품 특가전 참여. 앱 쿠폰·적립과 겹치게 1개 단품 특가 + 3개 묶음 할인.',
+  why:'2026년 헬시페스타는 건강기능식품 840여 개가 참여했고 유산균이 주요 상품군이었습니다.',ref:['nHealth'],inf:'2027년 일정과 참여 조건은 네이버 MD 확인 필요'},
+ {id:'v3',b:'vv',pick:1,t:'얼리버드 설 선물 사전예약',s:'2027-01-08',e:'2027-01-17',malls:'자사몰 · 스마트스토어',prod:'유산균 선물세트, 혈당필름 선물세트',
+  how:'사전예약가 + 원하는 날 발송 + 쇼핑백 동봉. 일찍 살수록 더 큰 혜택.',
+  why:'설 D-30 무렵이 사전예약 구간입니다. 선물세트는 2026년 8~9월에 나와 이번이 첫 설입니다.',ref:['blux'],inf:'기간 추정'},
+ {id:'v4',b:'vv',pick:1,t:'건강을 선물하설: 설 본 기획전',s:'2027-01-18',e:'2027-02-02',malls:'자사몰 · 쿠팡 · 스마트스토어',prod:'선물세트 2종 + 유산균, 작두콩차',
+  how:'3개 사면 1개 더(JW 3+1·6+2, 종근당 4+1 참고), 금액대별 사은품, 쿠팡·네이버 설 행사 동시 참여.',
+  why:'2026년 설 직전 2월에 유산균 매출이 쿠팡 3.0배, 스마트스토어 1.9배로 뛰었습니다.',ref:['vv','jw','hk','kg','nSeol','cSeol']},
+ {id:'b1',b:'be',pick:1,t:'해외직구관 새해 쿠폰전',s:'2027-01-01',e:'2027-01-11',malls:'11번가 · 롯데온 · G마켓/옥션 해외직구 카테고리',prod:'트레온산 마그네슘, 슬립칵테일 세트',
+  how:'11번가 월간 십일절, 롯데온 새해 기획전 기간에 해외직구 카테고리 상품으로 스토어 쿠폰 발행. 4050 고객용 2~3개월분 묶음.',
+  why:'1월 1~11일에 두 몰 행사가 겹칩니다. 몰별 제안에서 4050 고객은 묶음 구성이 맞다고 봤습니다.',ref:['m11','lNew'],inf:'일정 추정'},
+ {id:'b2',b:'be',pick:1,t:'설 해외직구 기획전 참여',s:'2027-01-18',e:'2027-01-28',malls:'G마켓/옥션 · 11번가 · 롯데온 · 쿠팡 해외직구 카테고리',prod:'마그네슘 2~3개 묶음, 슬립칵테일 3종',
+  how:'각 몰 설 행사 안의 해외직구 코너에 특가 등록. "설 전 도착 마감 1/28" 문구로 조기 구매 유도, 묶음일수록 배송비 부담 낮춤.',
+  why:'구매대행이라 해외직구 카테고리로만 행사에 들어갈 수 있고, 해외 배송이라 국내 택배 마감보다 먼저 끝내야 설 전에 도착합니다.',ref:['g11','lSeol'],inf:'해외직구관 참여 조건과 배송 소요일 확인 필요'},
+ {id:'v5',b:'both',pick:1,t:'택배 마감 뒤 네이버 선물하기',s:'2027-02-01',e:'2027-02-08',malls:'네이버 선물하기 · 자사몰',prod:'비타바이브 선물세트',
+  how:'"지금 보내도 설 전에 마음은 도착" 문구로 선물하기 상품 노출 집중. 일반 배송 상품에는 도착일 안내.',
+  why:'택배 마감(2/2~3) 뒤에는 배송 상품 매출이 줄어듭니다. 선물하기는 받는 사람이 날짜와 주소를 정합니다.',ref:['blux'],inf:'효과 추정, 네이버 선물하기 등록 여부 확인 필요'},
+ {id:'v6',b:'vv',pick:1,t:'설 끝, 붓기·혈당 리셋',s:'2027-02-10',e:'2027-02-24',malls:'자사몰 · 쿠팡 · 스마트스토어',prod:'작두콩차, 혈당필름, 컬리케일',
+  how:'연휴 직후 "명절 후 리셋" 묶음 할인, 쿠팡 설 후 할인 행사 참여.',
+  why:'쿠팡은 2025년 설 직후 식단 관리 기획전(최대 50%)과 와우 할인 페스타를 열었습니다.',ref:['cDiet','cWow']},
+ {id:'b4',b:'be',pick:0,t:'톡딜 위크 참여',s:'2027-01-26',e:'2027-01-30',malls:'카카오 톡딜',prod:'대표 상품',
+  how:'장바구니 쿠폰(2026년 2만원 이상 5%, 5만원 이상 7%)과 겹치게 톡딜가 설정.',
+  why:'선물하기가 아닌 톡딜이라도 구매대행 상품 등록이 되는지 확인이 필요합니다. 식품 위주라 건강식품 노출은 약할 수 있습니다.',ref:['kakao'],inf:'일정 추정'},
+ {id:'v7',b:'vv',pick:0,t:'초콜릿 대신 혈당 케어',s:'2027-02-08',e:'2027-02-14',malls:'자사몰 · 스마트스토어',prod:'혈당필름, 자허블',
+  how:'발렌타인데이 선물로 혈당필름 + 자허블 미니 구성, 쇼핑백 동봉.',why:'설 연휴와 겹쳐 규모는 작게 잡는 편이 좋습니다.',ref:[],inf:'제 아이디어, 근거 자료 없음'},
+ {id:'b5',b:'be',pick:0,t:'설 구매 고객 재구매 쿠폰',s:'2027-02-10',e:'2027-02-24',malls:'자사몰 · 스마트스토어',prod:'마그네슘',
+  how:'설 기간 구매 고객에게 재구매 쿠폰 발송(알림톡, 스토어 알림받기).',why:'선물로 산 고객이 자기 것을 다시 사는 시점입니다.',ref:['hk'],inf:'효과 추정'},
+ {id:'v8',b:'vv',pick:0,t:'정월대보름, 부럼 깨고 장 건강',s:'2027-02-17',e:'2027-02-21',malls:'스마트스토어 · 쿠팡',prod:'유산균',
+  how:'정월대보름(2/21) 전 5일 유산균 2개 구매 할인.',why:'상세·썸네일 시즌 문구 테스트용으로 적합합니다.',ref:[],inf:'효과 추정'},
+ {id:'v9',b:'both',pick:0,t:'환절기·신학기 미리 준비',s:'2027-02-22',e:'2027-02-28',malls:'전 몰',prod:'유산균, 마그네슘(수험생)',
+  how:'3월 신학기 앞 가족 면역·수험생 집중 묶음 할인, 3월 행사 예고.',why:'2월 말 매출 공백을 줄이는 연결 구간입니다.',ref:[],inf:'제 아이디어'},
+ {id:'b6',b:'be',pick:0,t:'11번가 2월 월간 십일절',s:'2027-02-01',e:'2027-02-11',malls:'11번가 해외직구',prod:'대표 상품',
+  how:'월간 십일절 쿠폰에 맞춰 해외직구 상품 스토어 쿠폰.',why:'2월은 설 프로모션과 겹쳐 따로 열리지 않을 수 있습니다.',ref:['m11'],inf:'개최 여부 추정'}
+],
+// 3~12월 흐름. 가벼운 수준. 6주 전에 near로 옮겨 자세히 채움
+year:[
+ {m:3,theme:'신학기 · 환절기',vv:['유산균 "새 학기 장 건강" 2개·4개 묶음 (3/1~3/14)'],be:['수험생·직장인 집중 루틴, 마그네슘 + 신학기 쿠폰 (3/1~3/21)']},
+ {m:4,theme:'봄 다이어트 · 붓기',vv:['작두콩차·컬리케일 "봄 붓기 리셋" (4/5~4/25)','가정의 달 선물세트 사전 노출 (4/20~)'],be:['슬립칵테일 "숙면 루틴" 단독 구성 (4월 중)']},
+ {m:5,theme:'가정의 달 · 5월 빅행사',vv:['부모님 혈당 케어 선물세트 (4/26~5/8, 어버이날 5/8)','G마켓·11번가 5월 행사 참여'],be:['빅스마일데이·그랜드 십일절 해외직구관 4050 대용량 묶음 (5/6~5/19)']},
+ {m:6,theme:'여름 준비',vv:['자허블·작두콩차 아이스 음용 제안, 4개·8개 묶음 (6/1~6/21)'],be:['상반기 결산 쿠폰, 리뷰 이벤트','7월 아마존 프라임데이 무렵 해외직구 수요 대응 준비']},
+ {m:7,theme:'휴가 · 여름 루틴',vv:['휴가 전 붓기 관리 미니 구성 (7/1~7/18)'],be:['여름 휴가 수면 리듬 (7월 중)']},
+ {m:8,theme:'쿠팡 건강식품페어 · 수능 D-100',vv:['쿠팡 건강식품페어 참여 (8/16~8/22 추정)','추석 선물세트 사전예약 (8/16~)'],be:['수능 D-100 수험생 마그네슘 (8/10 전후, 수능일 미정)','쿠팡 건강식품페어 참여']},
+ {m:9,theme:'추석 (9/15)',vv:['추석 선물 본 기획전 (8/23~9/9, 택배 마감 추정 9/9)'],be:['추석 해외직구 기획전, 해외 배송 감안해 9월 초 마감']},
+ {m:10,theme:'환절기 · 하반기 빅행사 예열',vv:['네이버 넾다세일 참여 (10/25~)','환절기 면역 유산균'],be:['롯데온 온쇼페 참여 (10/11~10/20 추정)']},
+ {m:11,theme:'11월 빅행사 · 수능 · 블프',vv:['그랜드 십일절·빅스마일데이·와우 멤버스데이 동시 참여 (11/1~11/13)','블랙프라이데이 묶음 (11/22~11/30)'],be:['수능 응원 세트 (11월 초)','광군제·블랙프라이데이 해외직구 성수기 집중 (11/11, 11/26~11/29)']},
+ {m:12,theme:'연말 선물 · 새해 준비',vv:['연말 선물세트 + 2028 새해 루틴 예약 (12/1~12/24)'],be:['연말 쿠폰, 크리스마스 숙면 세트']}
+],
+// 몰 행사와 별개로 두 브랜드에 잘 맞는 시즌·기념일 프로모션 거리. b: vv|be|both, st: 날짜 확정|추정
+hooks:[
+ {d:'2027-01-01',e:'2027-01-14',n:'새해 결심 · 루틴 시작',b:'both',fit:'비타바이브 4주 리셋 세트, 브레인에센스 "올해는 집중" 마그네슘 1개월',st:'확정'},
+ {d:'2027-02-04',n:'입춘',b:'vv',fit:'봄맞이 장 건강, 유산균 "입춘대길" 한정 패키지 문구',st:'확정'},
+ {d:'2027-02-21',n:'정월대보름',b:'vv',fit:'부럼 깨고 장 건강, 유산균 2개 묶음',st:'확정'},
+ {d:'2027-03-02',e:'2027-03-14',n:'새 학기 · 개강',b:'be',fit:'수험생·대학생 집중 루틴, 마그네슘 2개월분 + 학생 쿠폰',st:'확정'},
+ {d:'2027-03-14',n:'화이트데이',b:'vv',fit:'사탕 대신 혈당 케어, 혈당필름 + 자허블 미니 선물 구성',st:'확정'},
+ {d:'2027-03-19',n:'세계 수면의 날',b:'be',fit:'슬립칵테일 3종·나이트 타임 컴플렉스 "숙면 주간", 수면 루틴 콘텐츠',st:'추정'},
+ {d:'2027-04-05',e:'2027-04-25',n:'봄 다이어트 · 여름 D-60',b:'vv',fit:'작두콩차·컬리케일 붓기 리셋, 8개 묶음',st:'추정'},
+ {d:'2027-05-08',n:'어버이날',b:'vv',fit:'부모님 혈당 케어 선물세트, 쇼핑백·카드 동봉',st:'확정'},
+ {d:'2027-05-15',n:'스승의 날',b:'both',fit:'1~2만원대 소용량 감사 선물 구성',st:'확정'},
+ {d:'2027-05-21',n:'부부의 날',b:'both',fit:'2인 루틴 세트: 유산균 2개, 마그네슘 2개 묶음',st:'확정'},
+ {d:'2027-06-21',n:'하지 · 장마 시작 무렵',b:'vv',fit:'습한 날 붓기 관리, 작두콩차 아이스 음용 제안',st:'추정'},
+ {d:'2027-07-20',n:'초복',b:'vv',fit:'복날 보양 대신 가벼운 차, 작두콩차·자허블 "삼복 3주" 묶음 (초복 7/20·중복 7/30·말복 8/9)',st:'확정'},
+ {d:'2027-07-13',e:'2027-07-16',n:'아마존 프라임데이 무렵',b:'be',fit:'해외직구 관심이 커지는 시기, 해외직구관 마그네슘 묶음 특가',st:'추정'},
+ {d:'2027-07-22',n:'세계 뇌의 날',b:'be',fit:'브레인에센스 브랜드 데이: 두뇌 건강 칼럼 + 마그네슘 특가',st:'확정'},
+ {d:'2027-08-10',n:'수능 D-100',b:'be',fit:'수험생 응원 마그네슘 100일 루틴 (수능 11/18 확정)',st:'확정'},
+ {d:'2027-08-20',e:'2027-08-31',n:'휴가 후 · 개학 리셋',b:'both',fit:'휴가 끝 붓기·리듬 리셋, 개학 전 집중 루틴',st:'추정'},
+ {d:'2027-09-01',e:'2027-09-30',n:'독서의 달 · 2학기',b:'be',fit:'"가을엔 집중" 직장인·학생 마그네슘',st:'확정'},
+ {d:'2027-10-10',n:'환절기 · 세계 정신건강의 날',b:'both',fit:'환절기 면역 유산균, 스트레스 관리 루틴 콘텐츠 (질병·효능 표현 주의)',st:'확정'},
+ {d:'2027-10-31',n:'핼러윈',b:'vv',fit:'달콤한 날 혈당 케어, 혈당필름 미니 구성',st:'확정'},
+ {d:'2027-11-11',n:'빼빼로데이',b:'vv',fit:'과자 대신 혈당 케어 선물, 11번가 그랜드 십일절과 겹침',st:'확정'},
+ {d:'2027-11-11',n:'광군제',b:'be',fit:'해외직구 성수기, 해외직구관 쿠폰과 묶음 구성',st:'확정'},
+ {d:'2027-11-18',n:'수능',b:'be',fit:'수능 전 2주 응원 세트, 수능 다음 날부터 "수험생 리셋 수면" 슬립칵테일',st:'확정'},
+ {d:'2027-11-26',e:'2027-11-29',n:'블랙프라이데이 · 사이버먼데이',b:'be',fit:'해외직구 최대 성수기, 12월 배송 지연 전에 연말 선물 수요 선점',st:'확정'},
+ {d:'2027-12-01',e:'2027-12-24',n:'송년회 시즌',b:'vv',fit:'연말 모임 많은 달 혈당·붓기 관리 루틴, 혈당필름 + 작두콩차',st:'추정'},
+ {d:'2027-12-25',n:'크리스마스',b:'both',fit:'연말 선물세트, 숙면 세트 선물',st:'확정'}
+],
+refs:[
+ ['센트룸','스마트스토어','센트룸 설날+세일','최대 28%, 대표 5종 각 3개 구매 시 설 세트 패키지 증정',['kg']],
+ ['듀오락','—','2026 듀오락 설 선물대전','2개 구매 21%, 매주 월요일 100% 당첨 쿠폰, 카카오 친구 5천원',['kg']],
+ ['온리추얼','공식몰','복주머니 기프트 에디션','쇼핑백 포함 설 한정 세트 최대 35%',['kg']],
+ ['천호엔케어','천호몰','설 선물 가심비 한정 특가','매주 10종 특가, 금액대별 증정, 라이브 전용 쿠폰',['kg']],
+ ['JW생활건강','스마트스토어','설날+세일','최대 61%, 신제품 3+1·6+2',['jw']],
+ ['종근당','자사몰','설 선물왔설 · 2026 설어택','1만원 쿠폰, 금액대별 15~20% 쿠폰, 4+1',['hk']],
+ ['유한양행','버들장터','설 맞이 기획전','출석 5일 15%·10일 30% 쿠폰·20일 유산균 증정',['hk']],
+ ['동국제약','자사몰','설맞이 선물페스타','첫구매 40%, 최대 86%, 카카오 채널 3천~5천원',['hk']],
+ ['동아제약','디몰','설 맞이 프로모션','매주 월요일 등급 쿠폰, 200만원 이상 대량구매 할인',['hk']],
+ ['삼진제약','스마트스토어','설 선물 대전','알림신청 선착순 9,900원, 최대 78%',['hk']]
+],
+src:{
+ cal:['2027년 공휴일 정리(블루쉐어허브)','https://bluesharehub.com/korea-holidays-guide/'],
+ blux:['2027 설날 마케팅 캘린더(블럭스)','https://blog.blux.ai/seollal-marketing-calendar-2027'],
+ nHealth:['네플스 헬시페스타(전자신문, 2026.1.15)','https://www.etnews.com/20260115000056'],
+ nSeol:['네플스 설날+세일(전자신문, 2026.1.29)','https://www.etnews.com/20260129000046'],
+ g11:['11번가·G마켓 설 행사(뉴데일리, 2026.2.3)','https://biz.newdaily.co.kr/site/data/html/2026/02/03/2026020300078.amp.html'],
+ lSeol:['롯데온 온마음 설(뉴데일리, 2026.2.4)','https://biz.newdaily.co.kr/site/data/html/2026/02/04/2026020400452.html'],
+ lNew:['롯데온 새해 기획전(헤럴드, 2025.12.30)','https://www.heraldk.com/article/[REDACTED-PAN]'],
+ kakao:['카카오 쇼핑 설 기획전(카카오, 2026.2)','https://www.kakaocorp.com/page/detail/11928'],
+ m11:['11번가 월간 십일절(SBS Biz, 2026.10.1)','https://biz.sbs.co.kr/amp/article/20000337717'],
+ cSeol:['쿠팡 빅시즌 설 프로모션(시사경제, 2025.1.14)','https://sateconomy.co.kr/news/view/1065575909556501'],
+ cWow:['쿠팡 와우 할인 페스타(위키트리, 2025.2.4)','https://www.wikitree.co.kr/articles/1022972'],
+ cDiet:['쿠팡 식단 관리 기획전(CEO스코어데일리, 2025.1.31)','https://www.ceoscoredaily.com/page/view/2025013111434588674'],
+ cHealth:['쿠팡 건강식품페어(한국금융경제신문, 2026.8.18)','https://www.kfenews.co.kr/news/articleView.html?idxno=662617'],
+ may:['5월 이커머스 행사(전자신문, 2026.4.26)','https://m.etnews.com/20260424000262'],
+ lOct:['롯데온 온세상 쇼핑 페스타(SBS Biz, 2026.10.12)','https://biz.sbs.co.kr/amp/article/20000339275'],
+ nNov:['네이버 넾다세일·11번가 사전예약(시사경제, 2026.10.26)','https://sateconomy.co.kr/news/view/1065598363299342'],
+ nov:['그랜드십일절·빅스마일데이·와우 멤버스데이(라포르시안, 2026.11.1)','https://www.rapportian.com/news/articleView.html?idxno=241880'],
+ lBlk:['롯데온 블랙온세일(브릿지경제, 2026.11.1)','https://viva100.com/article/20261101500229'],
+ blk:['블랙프라이데이 행사 정리(세계일보, 2026.11.28)','https://www.segye.com/newsView/20261128501927'],
+ gSel:['G마켓 빅스마일데이 셀러 모집(헤럴드, 2025.10.11)','https://www.heraldk.com/article/2025101113000025137'],
+ gSel2:['G마켓 한가위 빅세일 판매자 모집(CEO스코어데일리, 2023.8.30)','https://www.ceoscoredaily.com/page/view/2023083012225426894'],
+ suneung:['2028학년도 수능 11월 18일(대학저널, 2025.6.2)','https://www.dhnews.co.kr/news/view/1065578177989020'],
+ bok:['2027년 삼복 날짜(달력닷컴)','https://dallyeok.com/boknal/2027/'],
+ kg:['건기식업계 설 특수(경기일보, 2026.2.3)','https://www.kyeonggi.com/article/20260203580310'],
+ hk:['제약사 설 선물 할인 경쟁(데일리한국, 2026.2.3)','https://daily.hankooki.com/news/articleView.html?idxno=1330930'],
+ jw:['JW생활건강 설날+세일(이지경제, 2026.2.5)','https://www.ezyeconomy.com/news/articleView.html?idxno=231981'],
+ vv:['비타바이브 2026 제품별 매출 보고서','https://claude.ai/artifact/FQUo98mv1up3MMeMPXuYNb'],
+ newneek:['뉴닉(올라): 쇼핑몰별 타겟·수수료 비교, 2025.4','https://newneek.co/@allra/article/31514'],
+ ampmC:['AMPM: 쿠팡 썸네일 정책 변화, 2026','https://inside.ampm.co.kr/insight/61952'],
+ ampmN:['AMPM: 스마트스토어 대표이미지와 옵션, 2023.6','https://inside.ampm.co.kr/insight/1904'],
+ ampmH:['AMPM: 건강기능식품 온라인 마케팅, 2025.5','https://inside.ampm.co.kr/insight/10906'],
+ iboss:['아이보스: 카카오 커머스 분석, 2025.1','https://www.i-boss.co.kr/ab-74668-4068'],
+ lotte:['디지털데일리: 롯데온 신규 브랜드 온보딩, 2026.8','https://m.ddaily.co.kr/page/view/2026080609482464675'],
+ vvMall:['비타바이브 자사몰','https://vitavibe.co.kr/index'],
+ vvAt9:['비타바이브 앳나인 상세','https://vitavibe.co.kr/shop_view/62'],
+ beMall:['브레인에센스 자사몰','https://brainessence.co.kr'],
+ beMag:['브레인에센스 트레온산 마그네슘 상세','https://www.brainessence.co.kr/shop_view/38']
+}
+};
+</script>
+<!-- 몰별 제안 데이터 (몰별 활성화 제안 페이지에서 옮김) -->
+<script>
+window.MALLS={
+cols:['자사몰','쿠팡','스마트스토어','G마켓·옥션','11번가','롯데온','카카오'],
+pr:{'비타바이브':[2,1,1,0,0,0,0],'브레인에센스':[1,1,2,2,3,3,3]},
+common:[
+ ['며칠 고민 후 구매','건기식은 며칠 고민하고 사는 경우가 많아 장바구니·조회 고객 재방문 메시지와 쿠폰이 잘 맞습니다.',['ampmH']]
+],
+vv:[
+ {m:'쿠팡',p:1,who:'전 연령, 빠른 배송을 보고 사는 고객이 많습니다. 2026년 7월부터 썸네일에 1+1·증정 문구를 못 넣고, 11월부터 작은 수량 배지만 허용됩니다.',src:['newneek','ampmC'],
+  now:'\'혈당 필름\' 검색 상위를 비타바이브가 여러 묶음으로 차지하고 있고, 경쟁 닥터블릿은 3·5·7개 대용량 묶음과 타임 할인으로 붙습니다. \'멜라토닌 유산균\' 상위 20개에는 앳나인이 없습니다. (12/29 확인)',
+  s:[['구성','혈당필름 3개 묶음 개당 가격을 닥터블릿 3개 묶음보다 낮게 보이게 맞추기','경쟁사가 대용량 묶음 단가로 승부합니다.',1],
+     ['상품명','앳나인을 검색어 순서로 다시 쓰기: \'비타바이브 앳나인 식물성 멜라토닌 유산균 가바 테아닌 포도맛 스틱 30회분\'','쿠팡은 홍보 문구 대신 검색어로 노출됩니다.'],
+     ['썸네일','정책에 맞는 본품 누끼 + \'2개\' 수량 배지, 단품 컷과 구성 컷을 2~3주씩 번갈아 비교','11월에 열린 수량 배지를 먼저 쓰는 쪽이 유리합니다.'],
+     ['가격','\'할인\' 문구 대신 즉시할인 쿠폰으로 가격 옆에 혜택이 보이게','문구를 못 쓰니 가격 표시가 유일한 혜택 노출입니다.'],
+     ['재입고','앳나인 재입고 때 \'멜라토닌 유산균\' 키워드 광고 2주 집중','지금 자연 검색 상위에 없습니다.',1]]},
+ {m:'스마트스토어',p:1,who:'검색으로 들어와 비교하는 고객입니다. 대표이미지는 첫 번째 옵션 이미지가 기준이고, 동영상은 사실상 필수입니다.',src:['newneek','ampmN'],
+  now:'매출 2위 몰(29.3%)입니다. 네이버쇼핑 접근이 막혀 현재 상품 페이지는 직접 확인하지 못했습니다.',
+  s:[['썸네일','첫 번째 옵션을 판매 1위 옵션으로: 유산균·혈당필름 1개, 작두콩차·자허블 4개','대표이미지가 첫 옵션 기준입니다.'],
+     ['상세','상단에 15초 섭취 루틴 영상(아침 필름, 저녁 스틱)','루틴 영상은 효능 표현 없이 쓰기 좋습니다.'],
+     ['구성','작두콩차·자허블 8개(약 2달) 옵션 추가','4개 묶음이 이미 주력입니다.',1],
+     ['프로모션','스토어찜·알림받기 쿠폰과 한달 사용 리뷰 적립 상시','재방문 고객을 모으는 기본 장치입니다.',1]]},
+ {m:'자사몰',p:2,who:'PPL로 처음 들어오는 고객 비중이 커서(매출 32.5%) 첫 방문에서 구매까지 이어지게 하는 게 핵심입니다.',src:['vv'],
+  now:'회원가입 3,000원 쿠폰과 카톡 채널 추가 3,000원 혜택, 선물세트 2종이 있습니다. 정기배송과 적립금 안내는 보이지 않습니다.',
+  s:[['구성','PPL 유입 고객용 2종 체험 구성(유산균+혈당필름) 또는 2종 이상 구매 추가 할인','세 제품이 매출의 87%입니다.',1],
+     ['타겟','첫 구매 25~30일 뒤 카톡 채널로 재구매 쿠폰, 이후 정기배송 검토','한 달분 제품이 많습니다.',1],
+     ['이벤트','포토 구매평 적립금 → 상품 상단 후기 영역에 노출','브레인에센스 후기 영역을 재사용할 수 있습니다.',1]]}
+],
+be:[
+ {m:'자사몰',p:1,who:'메인 메시지가 수험생·직장인 두뇌 집중이고, 마그네슘 구매평 4,779개가 가장 큰 자산입니다.',src:['beMall','beMag'],
+  now:'연말 쿠폰 5%, 해외 배송비 9,000원, 슬립칵테일 3종 세트, 2개월분·4개월분 구성이 있습니다. 첫구매 혜택과 정기구독은 보이지 않고 \'쿠팡 가품 주의\' 공지가 있습니다.',
+  s:[['타겟','첫구매 혜택: 가입 쿠폰이나 첫 주문 배송비 지원','배송비 9,000원이 첫 구매의 가장 큰 벽입니다.',1],
+     ['구성','2개 이상 또는 일정 금액 이상 무료배송, 세트 상품을 메인 상단에','해외 배송비를 묶음으로 나누면 객단가와 전환이 함께 오릅니다.',1],
+     ['상세','후기 영역에서 증상 언급 후기는 빼고 먹는 시간·습관 후기 우선','심의 리스크를 줄입니다.'],
+     ['타겟','수험생·직장인·수면 세 갈래로 메인 진입 버튼 나누기','목적별 페이지가 이미 있습니다.',1]]},
+ {m:'쿠팡',p:1,who:'빠른 배송 기대가 큰 몰이라 해외 배송 상품은 신뢰와 가격 근거가 더 필요합니다. 썸네일·상품명 정책은 비타바이브와 같습니다.',src:['ampmC'],
+  now:'\'트레온산 마그네슘\' 검색에 Time Health 마그테인 상품이 보이지만 판매자는 확인하지 못했습니다. 경쟁은 허바, 저스트글로우, 라이프익스텐션, 캔프레브, 나우푸드입니다.',
+  s:[['상세','상세 첫 화면에 정품 근거(수입 경로, 공식 판매처, 수입신고 정보)','썸네일에 문구를 못 넣으니 상세 첫 화면이 유일한 자리입니다.',1],
+     ['상품명','\'타임헬스 마그테인 트레온산 마그네슘 L-트레오네이트 비건 캡슐 120정, 1개\' 구조','상위 경쟁 상품이 모두 이 순서를 씁니다.'],
+     ['구성','1·2·3개 묶음 옵션, 2개부터 배송비 부담 낮춘 가격','허바가 4개 묶음까지 냅니다.',1],
+     ['리뷰','자사몰 후기를 상세로 옮기지 말고 쿠팡 체험단으로 초기 리뷰 확보','몰 밖 후기는 정책 위반 소지가 있습니다.',1]]},
+ {m:'스마트스토어',p:2,who:'검색으로 비교하는 고객이라 블로그·콘텐츠 노출이 구매로 이어지기 쉽습니다.',src:['ampmH','ampmN'],
+  now:'네이버쇼핑 접근이 막혀 현재 상품 페이지는 직접 확인하지 못했습니다.',
+  s:[['상세','자사몰 칼럼을 스토어 공지·블로그로 옮겨 검색 노출','이미 쓴 콘텐츠 재사용이 가장 쌉니다.'],
+     ['구성','슬립칵테일 3종 세트는 마그네슘 옵션이 아니라 별도 상품으로','섞으면 둘 다 노출이 약해집니다.'],
+     ['프로모션','예약구매 상품은 알림받기 쿠폰으로 재입고 알림','해외 재고 공백에 이탈을 줄입니다.',1]]},
+ {m:'G마켓·옥션',p:2,who:'40~50대가 주 고객입니다. 할인 쿠폰은 판매자가 부담합니다.',src:['newneek'],
+  now:'현재 리스팅은 확인하지 않았습니다.',
+  s:[['구성','2~3개월분 대용량·가족용 구성 중심','4050은 넉넉히 사는 구성이 맞습니다.',1],
+     ['상세','글씨를 키운 섭취법·성분 요약 이미지를 상단에','한눈에 읽히는 상세가 유리합니다.',1],
+     ['프로모션','쿠폰보다 묶음 가격으로 혜택','쿠폰은 판매자 부담이라 마진 관리가 쉽습니다.'],
+     ['상품','나이트 타임 컴플렉스와 마그네슘 등 수면 라인을 앞세우기','4050에게는 수면 메시지가 맞을 가능성이 큽니다.',1]]},
+ {m:'카카오',p:3,who:'카카오 선물하기는 진행이 어려워 제외했습니다. 톡딜과 톡채널 위주로만 봅니다.',src:['iboss'],
+  now:'자사몰에서 카카오톡 채널 추가로 프로모션 소식을 안내하고 있습니다.',
+  s:[['타겟','직장인 자기 구매용 \'나를 위한 선물\' 1개월 집중 구성','자기 구매가 늘고 있는 흐름입니다.'],
+     ['프로모션','톡딜은 신규 세트 출시 때만 짧게, 진행 가능 여부 확인','상시 할인보다 출시 노출에 쓰는 편이 효율적입니다.',1],
+     ['타겟','톡채널 친구 쿠폰으로 자사몰 첫구매 연결','듀오락·동국제약이 설에 같은 방식을 썼습니다.',1]]},
+ {m:'11번가',p:3,who:'40~50대가 주 고객이고 수수료가 7~20%로 높습니다.',src:['newneek'],
+  now:'현재 리스팅은 확인하지 않았습니다.',
+  s:[['상품','마진 높은 세트와 베스트 2~3개만 운영','저마진 단품은 남는 게 적습니다.',1],
+     ['구성','G마켓·옥션과 같은 대용량 구성 재사용','같은 4050 고객이라 비용이 줄어듭니다.',1]]},
+ {m:'롯데온',p:3,who:'2026년 신규 브랜드 온보딩으로 배너·기획전을 지원했지만 대상은 패션·뷰티였습니다.',src:['lotte'],
+  now:'현재 리스팅은 확인하지 않았습니다.',
+  s:[['프로모션','MD에게 건강·이너뷰티 기획전이나 온보딩 참여 가능 여부 문의','안티에이징 라인을 이너뷰티로 묶으면 들어갈 여지가 있습니다.',1],
+     ['상품','안티에이징·뷰티 연결 상품 위주로 2~3개만','몰 성격에 맞는 상품만 두는 게 효율적입니다.',1]]}
+]
+};
+</script>
+
+<script>
+{
+const D=window.DATA,M=window.MALLS,S=D.src;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const md=s=>{const x=pd(s);return (x.getMonth()+1)+'/'+x.getDate()};
+const day=864e5;
+const links=r=>(r||[]).filter(k=>S[k]).map(k=>'<a href="'+esc(S[k][1])+'">'+esc(S[k][0])+'</a>').join(', ');
+const bLabel={vv:'비타바이브',be:'브레인에센스',both:'두 브랜드'};
+let bf='all';
+const mallOk=m=>bf==='all'||D.brandMalls[bf].includes(m);
+const brandOk=b=>bf==='all'||b===bf||b==='both';
+const stTag=st=>st==='확정'?'<span class="st ok">확정</span>':'<span class="st est">추정</span>';
+document.getElementById('upd').textContent='마지막 업데이트 '+D.updated.replace(/-/g,'.')+' · 2027년 몰 행사 일정은 공지되는 대로 확정으로 바꿉니다';
+
+// generic gantt
+function gantt(el,from,to,opts){
+  const F=pd(from),T=pd(to),tot=(T-F)/day+1;
+  const x=s=>((pd(s)-F)/day/tot*100);
+  const pct=v=>Math.max(0,Math.min(100,v)).toFixed(3)+'%';
+  const span=(s,e)=>{const a=Math.max(0,x(s)),b=Math.min(100,x(e)+100/tot);return 'left:'+pct(a)+';width:'+pct(b-a)};
+  const inR=(s,e)=>pd(e)>=F&&pd(s)<=T;
+  const today=new Date();today.setHours(0,0,0,0);
+  let dec='';
+  (opts.grid||[]).forEach(g=>dec+='<i class="wk" style="left:'+pct(x(g))+'"></i>');
+  D.holidays.filter(h=>inR(h[1],h[2])).forEach(h=>dec+='<i class="hol" style="'+span(h[1],h[2])+'" title="'+esc(h[0])+'"></i>');
+  D.marks.filter(m=>inR(m[1],m[1])).forEach(m=>dec+='<i class="ln" style="left:'+pct(x(m[1]))+'" title="'+esc(m[0])+'"></i>');
+  if(today>=F&&today<=T)dec+='<i class="now" style="left:'+pct((today-F)/day/tot*100)+'" title="오늘"></i>';
+  const bar=(o,cls,lab)=>'<span class="sb '+cls+'" style="'+span(o.s,o.e)+'" title="'+esc(lab+' '+md(o.s)+'~'+md(o.e))+'">'+(opts.short?'':md(o.s)+'~'+md(o.e))+'</span>';
+  let h='<div class="grow head"><div></div><div class="ticks">'+opts.ticks.map(t=>'<span class="'+(t[2]||'')+'" style="left:'+pct(x(t[0]))+'">'+esc(t[1])+'</span>').join('')+'</div></div>';
+  h+='<div class="grp">몰 행사</div>';
+  const plats=D.plat.filter(p=>inR(p.s,p.e)||(!opts.groupByMall&&p.ap&&inR(p.ap[0],p.e)));
+  if(opts.groupByMall){
+    const by={};plats.forEach(p=>(by[p.p]=by[p.p]||[]).push(p));
+    h+=Object.entries(by).map(([k,v])=>'<div class="grow platrow" data-m="'+esc(k)+'"><div class="glab">'+esc(k)+'</div><div class="track">'+dec+v.map(p=>bar(p,'plat'+(p.st!=='확정'?' est':''),p.n)).join('')+'</div></div>').join('');
+  }else{
+    h+=plats.map(p=>'<div class="grow platrow" data-m="'+esc(p.p)+'"><div class="glab">'+esc(p.p+' '+p.n)+'</div><div class="track">'+dec+(p.ap&&inR(p.ap[0],p.ap[1])?bar({s:p.ap[0],e:p.ap[1]},'ap','신청 '+p.n).replace(/>[^<]*<\/span>$/,'>신청</span>'):'')+bar(p,'plat'+(p.st!=='확정'?' est':''),p.n)+'</div></div>').join('');
+  }
+  if(opts.rows){h+='<div class="grp">'+opts.rowsTitle+'</div>'+opts.rows(dec,bar)}
+  el.innerHTML=h;
+}
+// near gantt
+const nearTicks=[['2027-01-01','1월','m'],['2027-01-08','8일'],['2027-01-15','15일'],['2027-01-22','22일'],['2027-01-29','29일'],['2027-02-01','2월','m'],['2027-02-07','설날'],['2027-02-14','14일'],['2027-02-21','보름'],['2027-02-28','28일']];
+gantt(document.getElementById('gantt'),'2027-01-01','2027-02-28',{ticks:nearTicks,grid:['2027-01-08','2027-01-15','2027-01-22','2027-01-29','2027-02-05','2027-02-12','2027-02-19','2027-02-26'],
+  rowsTitle:'제안 프로모션 (체크해서 선택)',
+  rows:(dec,bar)=>[...D.near].sort((a,b)=>pd(a.s)-pd(b.s)).map(p=>'<div class="grow prow" data-id="'+p.id+'" data-b="'+p.b+'"><div class="glab"><input type="checkbox" id="g-'+p.id+'" data-id="'+p.id+'"><label for="g-'+p.id+'">'+(p.pick?'<span class="star">★</span> ':'')+esc(p.t)+'</label></div><div class="track">'+dec+bar(p,p.b,p.t)+'</div></div>').join('')});
+// year gantt
+const yt=[];for(let m=1;m<=12;m++)yt.push(['2027-'+String(m).padStart(2,'0')+'-01',m+'월','m']);
+function renderYear(){gantt(document.getElementById('ygantt'),'2027-01-01','2027-12-31',{ticks:yt,grid:yt.map(t=>t[0]),short:1,groupByMall:1,rowsTitle:'프로모션 거리 (몰 행사 외)',
+  rows:(dec,bar)=>[['vv','비타바이브'],['be','브레인에센스']].filter(([b])=>bf==='all'||bf===b).map(([b,l])=>'<div class="grow"><div class="glab">'+l+'</div><div class="track">'+dec+D.hooks.filter(k=>k.b===b||k.b==='both').map(k=>{const o={s:k.d,e:k.e||k.d};return bar(o,b,k.n).replace(/title="[^"]*"/,'title="'+esc(md(k.d)+' '+k.n+': '+k.fit)+'"')}).join('')+'</div></div>').join('')})}
+// cards
+document.getElementById('cards').innerHTML=D.near.map(p=>'<article class="pc" data-id="'+p.id+'" data-b="'+p.b+'"><div class="tags">'+(p.pick?'<span class="tag pick">★ 추천</span>':'')+(p.b==='both'?'<span class="tag vv">비타바이브</span><span class="tag be">브레인에센스</span>':'<span class="tag '+p.b+'">'+bLabel[p.b]+'</span>')+'</div><h3>'+esc(p.t)+'</h3><div class="meta">'+md(p.s)+' ~ '+md(p.e)+' · '+esc(p.malls)+'</div><dl><dt>상품</dt><dd>'+esc(p.prod)+'</dd><dt>방식</dt><dd>'+esc(p.how)+'</dd><dt>이유</dt><dd>'+esc(p.why)+(p.inf?' <span class="inf">'+esc(p.inf)+'</span>':'')+'</dd>'+(p.ref.length?'<dt>근거</dt><dd>'+links(p.ref)+'</dd>':'')+'</dl><label class="chk"><input type="checkbox" data-id="'+p.id+'">이 프로모션 선택</label></article>').join('');
+// months
+function renderMonths(){document.getElementById('months').innerHTML=D.year.map(y=>{
+  const ms=String(y.m).padStart(2,'0'),F='2027-'+ms+'-01',T=new Date(2027,y.m,0);
+  const ev=D.plat.filter(p=>mallOk(p.p)&&pd(p.e)>=pd(F)&&pd(p.s)<=T).map(p=>'<li>'+esc(p.p+' '+p.n)+' '+md(p.s)+'~'+md(p.e)+' '+stTag(p.st)+'</li>');
+  const hol=D.holidays.filter(h=>pd(h[2])>=pd(F)&&pd(h[1])<=T).map(h=>'<li>'+esc(h[0])+' '+md(h[1])+(h[1]!==h[2]?'~'+md(h[2]):'')+' <span class="st ok">확정</span></li>');
+  return '<div class="mo"><h3>'+y.m+'월 <small>'+esc(y.theme)+'</small></h3><ul>'+hol.join('')+ev.join('')+(hol.length+ev.length?'':'<li>큰 몰 행사 없음 (11번가 월간 십일절 매월 1~11일)</li>')+'</ul>'+(()=>{const hk=D.hooks.filter(k=>brandOk(k.b)&&pd(k.e||k.d)>=pd(F)&&pd(k.d)<=T);return hk.length?'<div class="pr"><b style="font-size:13px">프로모션 거리</b>'+hk.map(k=>'<div><span class="dot" style="background:var(--'+(k.b==='both'?'acc':k.b)+')"></span><b>'+md(k.d)+(k.e?'~'+md(k.e):'')+' '+esc(k.n)+'</b> '+(k.st==='확정'?'':'<span class="st est">날짜 추정</span>')+'<br><span style="color:var(--mut)">'+esc(k.fit)+'</span></div>').join('')+'</div>':''})()+'<div class="pr"><b style="font-size:13px">추천 방향</b>'+(bf!=='be'?'<div><span class="dot" style="background:var(--vv)"></span>'+y.vv.map(esc).join('<br><span class="dot" style="background:transparent"></span>')+'</div>':'')+(bf!=='vv'?'<div><span class="dot" style="background:var(--be)"></span>'+y.be.map(esc).join('<br><span class="dot" style="background:transparent"></span>')+'</div>':'')+'</div></div>';
+}).join('');}
+// next 6 weeks
+function renderNext(){
+  const t0=new Date();t0.setHours(0,0,0,0);const t1=new Date(t0.getTime()+42*day);
+  const items=D.plat.filter(p=>mallOk(p.p)&&p.ap&&pd(p.e)>=t0&&(pd(p.ap[0])<=t1||pd(p.s)<=t1)).sort((a,b)=>pd(a.ap[1])-pd(b.ap[1]));
+  const dl=x=>Math.round((pd(x)-t0)/day);
+  document.getElementById('wk6').innerHTML=items.map(p=>{
+    const a0=dl(p.ap[0]),a1=dl(p.ap[1]);
+    const dd=a0>0?'신청 시작 D-'+a0:a1>=0?(a1===0?'신청 오늘 마감':'신청 마감 D-'+a1):'신청 마감됨';
+    const cls=a1<0?'plat':'both';
+    return '<div class="ev '+cls+'"><span class="dd"'+(a1<0?' style="color:var(--mut)"':'')+'>'+dd+'</span><b>'+esc(p.p+' '+p.n)+'</b>'+
+      '<div class="d">신청 '+md(p.ap[0])+' ~ '+md(p.ap[1])+' '+stTag(p.apSt||'추정')+'</div>'+
+      '<div class="d">진행 '+md(p.s)+' ~ '+md(p.e)+' '+stTag(p.st)+'</div>'+
+      '<div class="d">'+esc(p.how)+'</div></div>'}).join('')||'<p class="note">6주 안에 신청하거나 진행하는 몰 행사가 없습니다.</p>';
+  const ref=[...D.holidays.map(h=>[h[0],h[1],h[2]]),...D.marks.map(m=>[m[0],m[1],m[1]])].filter(h=>pd(h[2])>=t0&&pd(h[1])<=t1).sort((a,b)=>pd(a[1])-pd(b[1])).map(h=>h[0]+' '+md(h[1])+(h[1]!==h[2]?'~'+md(h[2]):'')).join(' · ');
+  document.getElementById('nextNote').textContent=(t0.getMonth()+1)+'월 '+t0.getDate()+'일부터 6주 안에 신청하거나 진행하는 몰 행사입니다. D-데이는 신청 기준이고, 신청 마감이 빠른 순서입니다. 신청 기간은 셀러센터·MD 공지 전까지 추정입니다.'+(ref?' 참고 일정: '+ref:'');
+}
+// malls
+{
+  const cls=['na','p1','p2','p3'],lab=['미입점','지금','다음','여유'];
+  let g='<div class="h"></div>'+M.cols.map(c=>'<div class="h">'+esc(c)+'</div>').join('');
+  for(const [b,a] of Object.entries(M.pr))g+='<div class="b">'+esc(b)+'</div>'+a.map(v=>'<div class="'+cls[v]+'">'+lab[v]+'</div>').join('');
+  document.getElementById('pgrid').innerHTML=g;
+  const ptag=p=>'<span class="tag '+(p===1?'pick':'')+'">'+['','지금 바로','다음 순서','여유 있을 때'][p]+'</span>';
+  const I=' <span class="inf">추정</span>';
+  const card=o=>'<article class="mall"><div class="top"><h3>'+esc(o.m)+'</h3>'+ptag(o.p)+'</div><p class="who">'+esc(o.who)+' '+links(o.src)+'</p><div class="now"><b>지금 상태</b>'+esc(o.now)+'</div><ol>'+o.s.map(x=>'<li><span class="cat">'+esc(x[0])+'</span>'+esc(x[1])+'<span class="why">'+esc(x[2])+(x[3]?I:'')+'</span></li>').join('')+'</ol></article>';
+  document.getElementById('vvMalls').innerHTML=M.vv.map(card).join('');
+  document.getElementById('beMalls').innerHTML=M.be.map(card).join('');
+  document.getElementById('common').innerHTML=M.common.map(c=>'<div><b>'+esc(c[0])+'</b>'+esc(c[1])+(c[3]?I:'')+' '+links(c[2])+'</div>').join('');
+}
+// tables
+document.getElementById('refT').innerHTML=D.refs.map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+' <small>('+links(r[4])+')</small></td></tr>').join('');
+document.getElementById('platT').innerHTML=D.plat.map(p=>'<tr><td><b>'+esc(p.p)+'</b></td><td>'+esc(p.n)+(p.src.length?'<br><small>'+links(p.src)+'</small>':'')+'</td><td>'+esc(p.base)+'</td><td>'+(p.ap?md(p.ap[0])+'~'+md(p.ap[1])+' '+stTag(p.apSt||'추정'):'')+'</td><td>'+md(p.s)+'~'+md(p.e)+' '+stTag(p.st)+'</td><td>'+esc(p.how)+'</td></tr>').join('');
+document.getElementById('logList').innerHTML=D.log.map(l=>'<li><b>'+esc(l[0])+'</b> '+esc(l[1])+'</li>').join('');
+document.getElementById('src').innerHTML=Object.values(S).map(s=>'<li><a href="'+esc(s[1])+'">'+esc(s[0])+'</a></li>').join('');
+// selection
+const LS='promo27-picks';let sel=new Set(),vf='all';
+try{sel=new Set(JSON.parse(localStorage.getItem(LS)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify([...sel]))}catch(e){}};
+function sync(){
+  document.querySelectorAll('input[data-id]').forEach(c=>c.checked=sel.has(c.dataset.id));
+  document.querySelectorAll('.prow,.pc').forEach(el=>{
+    const p=D.near.find(x=>x.id===el.dataset.id);if(!p)return;
+    el.classList.toggle('sel',sel.has(p.id));
+    const okB=brandOk(p.b),okV=vf==='all'||(vf==='pick'&&p.pick)||(vf==='sel'&&sel.has(p.id));
+    el.style.display=okB&&okV?'':'none';
+  });
+  renderYear();
+  document.querySelectorAll('.platrow').forEach(el=>el.style.display=mallOk(el.dataset.m)?'':'none');
+  [['vvMalls','be'],['beMalls','vv']].forEach(([id,hide])=>{const el=document.getElementById(id);[el,el.previousElementSibling,el.previousElementSibling.previousElementSibling].forEach(x=>x.style.display=bf===hide?'none':'')});
+  renderMonths();renderNext();
+  document.getElementById('cnt').textContent='선택한 프로모션 '+sel.size+'개';
+}
+sync();
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;e.target.checked?sel.add(id):sel.delete(id);save();sync();});
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{bf=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));sync();}));
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{vf=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));sync();}));
+document.getElementById('usePicks').addEventListener('click',()=>{D.near.filter(p=>p.pick).forEach(p=>sel.add(p.id));save();sync();});
+document.getElementById('clear').addEventListener('click',()=>{sel.clear();save();sync();});
+document.getElementById('copy').addEventListener('click',()=>{
+  const msg=document.getElementById('msg');
+  const list=D.near.filter(p=>sel.has(p.id)).sort((a,b)=>pd(a.s)-pd(b.s));
+  if(!list.length){msg.textContent='먼저 프로모션을 체크해 주세요.';return;}
+  const txt='프로모션 선택\n'+list.map(p=>'- '+p.t+' ('+bLabel[p.b]+', '+md(p.s)+'~'+md(p.e)+', '+p.malls+')').join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{msg.textContent='복사했어요. 채팅에 붙여넣어 주세요.'}).catch(()=>{msg.textContent='복사가 막혔어요. 고른 프로모션 이름을 채팅에 적어 주세요.'});
+});
+}
+</script>
+<!-- ===== 가격 탭 데이터: 기준가는 사용자 기준가표(/mnt/project-files/promo-price/)를 따릅니다. 주간 업데이트는 기준가를 바꾸지 않습니다 ===== -->
+<script>
+window.PRICE={
+updated:'2026-12-29',
+source:'사용자 기준가표(12/29 전달, 원가+물류비 합계 기준), 수수료는 대시보드 정산 탭 추정치',
+fees:{'자사몰':3.4,'스마트스토어':6,'쿠팡':10.8,'G마켓·옥션':13,'11번가':13,'롯데온':13,'카카오':null},
+feeNote:{'자사몰':'아임웹 결제 수수료','스마트스토어':'','쿠팡':'','G마켓·옥션':'12/30 G마켓·옥션 상품 파일의 판매이용료 13%','11번가':'12/30 상품 파일의 서비스이용료(판매가의 13%)','롯데온':'12/30 상품 파일의 수수료율 13%','카카오':'카카오톡스토어 0%로 비어 있음 (선물하기 10%는 미사용)'},
+priceRule:{be:{ext:['G마켓·옥션','11번가','롯데온','카카오'],up:0.10}},
+malls:{vv:['자사몰','스마트스토어','쿠팡'],be:['자사몰','스마트스토어','쿠팡','G마켓·옥션','11번가','롯데온','카카오']},
+// 상품별 묶음 rows: k 묶음수, cost 원가, logi 물류비(주문당), cship 고객 배송비, list 소비자가, base 상시판매가
+items:[{"b": "vv", "n": "유산균 (앳나인)", "rows": [{"k": 1, "cost": 9000, "logi": 3000, "cship": 0, "list": 67000, "base": 37000, "unit": "개"}, {"k": 2, "cost": 18000, "logi": 3000, "cship": 0, "list": 134000, "base": 70300, "unit": "개"}, {"k": 3, "cost": 27000, "logi": 3000, "cship": 0, "list": 201000, "base": 99900, "unit": "개"}, {"k": 4, "cost": 36000, "logi": 3000, "cship": 0, "list": 268000, "base": 125800, "unit": "개"}, {"k": 5, "cost": 45000, "logi": 3000, "cship": 0, "list": 335000, "base": 148000, "unit": "개"}]}, {"b": "vv", "n": "유산균 선물세트", "rows": [{"k": 1, "cost": 21300, "logi": 3000, "cship": 0, "list": 135900, "base": 72100, "unit": "세트"}, {"k": 2, "cost": 42600, "logi": 3000, "cship": 0, "list": 271800, "base": 127900, "unit": "세트"}]}, {"b": "vv", "n": "혈당필름", "rows": [{"k": 1, "cost": 7000, "logi": 3000, "cship": 0, "list": 43200, "base": 27000, "unit": "개"}, {"k": 2, "cost": 14000, "logi": 3000, "cship": 0, "list": 86400, "base": 51300, "unit": "개"}, {"k": 3, "cost": 21000, "logi": 3000, "cship": 0, "list": 129600, "base": 72900, "unit": "개"}, {"k": 4, "cost": 28000, "logi": 3000, "cship": 0, "list": 172800, "base": 91800, "unit": "개"}, {"k": 5, "cost": 35000, "logi": 3000, "cship": 0, "list": 216000, "base": 114800, "unit": "개"}, {"k": 6, "cost": 42000, "logi": 3000, "cship": 0, "list": 259200, "base": 162000, "unit": "개"}, {"k": 8, "cost": 56000, "logi": 3000, "cship": 0, "list": 345600, "base": 172800, "unit": "개"}]}, {"b": "vv", "n": "혈당필름 선물세트", "rows": [{"k": 1, "cost": 17700, "logi": 3000, "cship": 0, "list": 81000, "base": 56000, "unit": "세트"}, {"k": 2, "cost": 35400, "logi": 3000, "cship": 0, "list": 162000, "base": 105900, "unit": "세트"}]}, {"b": "vv", "n": "작두콩차", "rows": [{"k": 1, "cost": 4000, "logi": 3000, "cship": 0, "list": 20000, "base": 13700, "unit": "개"}, {"k": 2, "cost": 8000, "logi": 3000, "cship": 0, "list": 40000, "base": 23300, "unit": "개"}, {"k": 3, "cost": 12000, "logi": 3000, "cship": 0, "list": 60000, "base": 34900, "unit": "개"}, {"k": 5, "cost": 20000, "logi": 3000, "cship": 0, "list": 100000, "base": 58200, "unit": "개"}, {"k": 6, "cost": 24000, "logi": 3000, "cship": 0, "list": 120000, "base": 65800, "unit": "개"}, {"k": 8, "cost": 32000, "logi": 3000, "cship": 0, "list": 160000, "base": 87700, "unit": "개"}, {"k": 10, "cost": 40000, "logi": 3000, "cship": 0, "list": 200000, "base": 109600, "unit": "개"}, {"k": 12, "cost": 48000, "logi": 3000, "cship": 0, "list": 240000, "base": 131500, "unit": "개"}]}, {"b": "vv", "n": "자몽허니블랙티", "rows": [{"k": 1, "cost": 4500, "logi": 3000, "cship": 0, "list": 20000, "base": 13700, "unit": "개"}, {"k": 2, "cost": 9000, "logi": 3000, "cship": 0, "list": 40000, "base": 26000, "unit": "개"}, {"k": 3, "cost": 13500, "logi": 3000, "cship": 0, "list": 60000, "base": 36600, "unit": "개"}, {"k": 4, "cost": 18000, "logi": 3000, "cship": 0, "list": 80000, "base": 47700, "unit": "개"}, {"k": 5, "cost": 22500, "logi": 3000, "cship": 0, "list": 100000, "base": 59600, "unit": "개"}, {"k": 6, "cost": 27000, "logi": 3000, "cship": 0, "list": 120000, "base": 68200, "unit": "개"}, {"k": 7, "cost": 31500, "logi": 3000, "cship": 0, "list": 140000, "base": 79600, "unit": "개"}, {"k": 8, "cost": 36000, "logi": 3000, "cship": 0, "list": 160000, "base": 89900, "unit": "개"}, {"k": 9, "cost": 40500, "logi": 3000, "cship": 0, "list": 180000, "base": 98600, "unit": "개"}, {"k": 10, "cost": 45000, "logi": 3000, "cship": 0, "list": 200000, "base": 109600, "unit": "개"}, {"k": 12, "cost": 54000, "logi": 3000, "cship": 0, "list": 240000, "base": 133000, "unit": "개"}]}, {"b": "vv", "n": "컬리케일", "rows": [{"k": 1, "cost": 3000, "logi": 3000, "cship": 0, "list": 15800, "base": 8900, "unit": "개"}, {"k": 2, "cost": 6000, "logi": 3000, "cship": 0, "list": 31600, "base": 16020, "unit": "개"}, {"k": 3, "cost": 9000, "logi": 3000, "cship": 0, "list": 47400, "base": 20700, "unit": "개"}, {"k": 6, "cost": 18000, "logi": 3000, "cship": 0, "list": 94800, "base": 35400, "unit": "개"}, {"k": 12, "cost": 36000, "logi": 3000, "cship": 0, "list": 189600, "base": 61200, "unit": "개"}]}, {"b": "be", "n": "트레온산 마그네슘", "rows": [{"k": 1, "cost": 27980, "logi": 17780, "cship": 9000, "list": 60000, "base": 47000, "unit": "개"}, {"k": 2, "cost": 55960, "logi": 17780, "cship": 9000, "list": 120000, "base": 94000, "unit": "개"}, {"k": 3, "cost": 83940, "logi": 17780, "cship": 9000, "list": 180000, "base": 133950, "unit": "개"}, {"k": 4, "cost": 111920, "logi": 19990, "cship": 9000, "list": 240000, "base": 169200, "unit": "개"}, {"k": 5, "cost": 139900, "logi": 19990, "cship": 9000, "list": 300000, "base": 211500, "unit": "개"}]}, {"b": "be", "n": "베르베린", "rows": [{"k": 1, "cost": 19990, "logi": 17780, "cship": 9000, "list": 60000, "base": 47000, "unit": "개"}, {"k": 2, "cost": 39980, "logi": 17780, "cship": 9000, "list": 120000, "base": 89300, "unit": "개"}, {"k": 3, "cost": 59970, "logi": 17780, "cship": 9000, "list": 180000, "base": 126900, "unit": "개"}, {"k": 4, "cost": 79960, "logi": 19990, "cship": 9000, "list": 240000, "base": 159800, "unit": "개"}, {"k": 5, "cost": 99950, "logi": 19990, "cship": 9000, "list": 0, "base": 192700, "unit": "개"}]}, {"b": "be", "n": "포스파티딜세린", "rows": [{"k": 1, "cost": 16660, "logi": 17780, "cship": 9000, "list": 50000, "base": 38000, "unit": "개"}, {"k": 2, "cost": 33320, "logi": 17780, "cship": 9000, "list": 100000, "base": 68400, "unit": "개"}, {"k": 3, "cost": 49980, "logi": 17780, "cship": 9000, "list": 150000, "base": 96900, "unit": "개"}, {"k": 4, "cost": 66640, "logi": 19990, "cship": 9000, "list": 200000, "base": 121600, "unit": "개"}]}, {"b": "be", "n": "테아닌 2개월", "rows": [{"k": 1, "cost": 17910, "logi": 17780, "cship": 9000, "list": 50000, "base": 38000, "unit": "개"}, {"k": 2, "cost": 35820, "logi": 17780, "cship": 9000, "list": 100000, "base": 72200, "unit": "개"}, {"k": 3, "cost": 53730, "logi": 17780, "cship": 9000, "list": 150000, "base": 102600, "unit": "개"}, {"k": 4, "cost": 71640, "logi": 19990, "cship": 9000, "list": 200000, "base": 129200, "unit": "개"}]}, {"b": "be", "n": "아피제닌 4개월", "rows": [{"k": 1, "cost": 17080, "logi": 17780, "cship": 9000, "list": 50000, "base": 38000, "unit": "개"}]}, {"b": "be", "n": "알파GPC 2개월", "rows": [{"k": 1, "cost": 23330, "logi": 17780, "cship": 9000, "list": 60000, "base": 48000, "unit": "개"}, {"k": 2, "cost": 46660, "logi": 17780, "cship": 9000, "list": 120000, "base": 91200, "unit": "개"}, {"k": 3, "cost": 69990, "logi": 17780, "cship": 9000, "list": 180000, "base": 129600, "unit": "개"}, {"k": 4, "cost": 93320, "logi": 19990, "cship": 9000, "list": 240000, "base": 163200, "unit": "개"}]}, {"b": "be", "n": "루테인 4개월", "rows": [{"k": 1, "cost": 19160, "logi": 17780, "cship": 9000, "list": 70000, "base": 49000, "unit": "개"}, {"k": 2, "cost": 38320, "logi": 17780, "cship": 9000, "list": 140000, "base": 93100, "unit": "개"}, {"k": 3, "cost": 57480, "logi": 17780, "cship": 9000, "list": 210000, "base": 132300, "unit": "개"}, {"k": 4, "cost": 76640, "logi": 19990, "cship": 9000, "list": 280000, "base": 166600, "unit": "개"}]}, {"b": "be", "n": "비건 오메가3 2개월", "rows": [{"k": 1, "cost": 27980, "logi": 17780, "cship": 9000, "list": 60000, "base": 49000, "unit": "개"}, {"k": 2, "cost": 55960, "logi": 17780, "cship": 9000, "list": 120000, "base": 93100, "unit": "개"}, {"k": 3, "cost": 83940, "logi": 17780, "cship": 9000, "list": 180000, "base": 132300, "unit": "개"}, {"k": 4, "cost": 111920, "logi": 19990, "cship": 9000, "list": 240000, "base": 166600, "unit": "개"}]}, {"b": "be", "n": "아슈와간다", "rows": [{"k": 1, "cost": 11660, "logi": 17780, "cship": 9000, "list": 40000, "base": 28000, "unit": "개"}, {"k": 2, "cost": 23320, "logi": 17780, "cship": 9000, "list": 80000, "base": 53200, "unit": "개"}, {"k": 3, "cost": 34980, "logi": 17780, "cship": 9000, "list": 120000, "base": 75600, "unit": "개"}, {"k": 4, "cost": 46640, "logi": 19990, "cship": 9000, "list": 160000, "base": 95200, "unit": "개"}]}, {"b": "be", "n": "블랙 마카 120캡슐", "rows": [{"k": 1, "cost": 12490, "logi": 17780, "cship": 9000, "list": 40000, "base": 29500, "unit": "개"}, {"k": 2, "cost": 24980, "logi": 17780, "cship": 9000, "list": 80000, "base": 56100, "unit": "개"}, {"k": 3, "cost": 37470, "logi": 17780, "cship": 9000, "list": 120000, "base": 79700, "unit": "개"}, {"k": 4, "cost": 49960, "logi": 19990, "cship": 9000, "list": 160000, "base": 100300, "unit": "개"}]}, {"b": "be", "n": "키도캄 90구미", "rows": [{"k": 1, "cost": 35900, "logi": 17780, "cship": 9000, "list": 79000, "base": 58000, "unit": "개"}, {"k": 2, "cost": 71800, "logi": 17780, "cship": 9000, "list": 150100, "base": 110200, "unit": "개"}, {"k": 3, "cost": 107700, "logi": 17780, "cship": 9000, "list": 213300, "base": 156600, "unit": "개"}, {"k": 4, "cost": 143600, "logi": 19990, "cship": 9000, "list": 268600, "base": 197200, "unit": "개"}]}, {"b": "be", "n": "마그테인 일반 120캡슐", "rows": [{"k": 1, "cost": 36140, "logi": 17780, "cship": 9000, "list": 70000, "base": 57000, "unit": "개"}, {"k": 2, "cost": 72280, "logi": 17780, "cship": 9000, "list": 140000, "base": 114000, "unit": "개"}, {"k": 3, "cost": 108420, "logi": 17780, "cship": 9000, "list": 210000, "base": 162450, "unit": "개"}, {"k": 4, "cost": 144560, "logi": 17780, "cship": 9000, "list": 280000, "base": 205200, "unit": "개"}]}, {"b": "be", "n": "마그테인 프로 90캡슐", "rows": [{"k": 1, "cost": 41510, "logi": 17780, "cship": 9000, "list": 80000, "base": 69000, "unit": "개"}, {"k": 2, "cost": 83020, "logi": 17780, "cship": 9000, "list": 160000, "base": 124200, "unit": "개"}, {"k": 3, "cost": 124530, "logi": 17780, "cship": 9000, "list": 240000, "base": 175950, "unit": "개"}]}, {"b": "be", "n": "마비 에너지 스트립", "rows": [{"k": 1, "cost": 18000, "logi": 17780, "cship": 9000, "list": 50000, "base": 39000, "unit": "개"}, {"k": 2, "cost": 36000, "logi": 17780, "cship": 9000, "list": 100000, "base": 74100, "unit": "개"}, {"k": 3, "cost": 54000, "logi": 17780, "cship": 9000, "list": 150000, "base": 105300, "unit": "개"}, {"k": 4, "cost": 72000, "logi": 17780, "cship": 9000, "list": 200000, "base": 132600, "unit": "개"}, {"k": 5, "cost": 90000, "logi": 17780, "cship": 9000, "list": 250000, "base": 156000, "unit": "개"}, {"k": 6, "cost": 108000, "logi": 17780, "cship": 9000, "list": 300000, "base": 187200, "unit": "개"}]}, {"b": "be", "n": "나이트 타임 콤플렉스", "rows": [{"k": 1, "cost": 22490, "logi": 17780, "cship": 9000, "list": 70000, "base": 49000, "unit": "개"}, {"k": 2, "cost": 44980, "logi": 17780, "cship": 9000, "list": 140000, "base": 93100, "unit": "개"}, {"k": 3, "cost": 67470, "logi": 17780, "cship": 9000, "list": 210000, "base": 132300, "unit": "개"}, {"k": 4, "cost": 89960, "logi": 19990, "cship": 9000, "list": 280000, "base": 166600, "unit": "개"}, {"k": 5, "cost": 112450, "logi": 19990, "cship": 9000, "list": 350000, "base": 208300, "unit": "개"}]}, {"b": "be", "n": "슬립칵테일 3종 세트 (원가 추정)", "rows": [{"k": 1, "cost": 62970, "logi": 17780, "cship": 9000, "list": 0, "base": 115000, "unit": "개"}, {"k": 2, "cost": 125940, "logi": 17780, "cship": 9000, "list": 0, "base": 209400, "unit": "개"}]}],
+check:[
+ {b:'vv',n:'혈당필름 1개',base:27000,own:27000,cp:27000,ss:27000,match:1},
+ {b:'vv',n:'혈당필름 3·5개',base:'72,900 / 114,800',own:null,cp:'72,900 / 114,800',ss:'72,900 / 114,800',match:1,cpo:'할인 표시(쿠폰 적용)'},
+ {b:'vv',n:'혈당필름 8개',base:172800,own:null,cp:null,ss:172800,match:1},
+ {b:'vv',n:'혈당필름 선물세트 1·2세트',base:'56,000 / 105,900',own:56000,cp:null,ss:'56,000 / 105,900',match:1,note:'1세트 기준가를 56,000원으로 변경(12/30).'},
+ {b:'vv',n:'작두콩차 1개',base:13700,own:13700,cp:13700,ss:13700,match:1},
+ {b:'vv',n:'작두콩차 3개 (15포×3)',base:34900,own:null,cp:32810,ss:34900,cpo:'정가 48,000원, 31% 와우할인',note:'스마트스토어는 기준가와 같고, 쿠팡만 2,090원 낮음.'},
+ {b:'vv',n:'작두콩차 6개 (15포×6)',base:65800,own:null,cp:65570,ss:65800,cpo:'정가 96,000원, 31% 할인 표시(쿠폰 적용)',note:'스마트스토어는 기준가와 같고, 쿠팡만 230원 낮음.'},
+ {b:'vv',n:'작두콩차 8·12개',base:'87,700 / 131,500',own:null,cp:null,ss:'87,700 / 131,500',match:1},
+ {b:'vv',n:'자몽허니블랙티 1·3·5개',base:'13,700 / 36,600 / 59,600',own:13700,cp:'13,700 / 36,600 / 59,600',ss:'13,700 / 36,600 / 59,600',match:1,cpo:'3개는 등록가 38,100원 − 쿠폰 1,500원 확인'},
+ {b:'vv',n:'자몽허니블랙티 8·12개',base:'89,900 / 133,000',own:null,cp:null,ss:'89,900 / 133,000',match:1},
+ {b:'vv',n:'컬리케일 1·3·6·12개',base:'8,900 / 20,700 / 35,400 / 61,200',own:8900,cp:'8,900 / 20,700 / 35,400',ss:'8,900 / 20,700 / 35,400 / 61,200',match:1},
+ {b:'vv',n:'컬리케일 2개',base:16020,own:null,cp:17800,ss:null,note:'쿠팡 17,800원 옵션(93929264241)은 1개 가격×2와 같아 2개 묶음 할인이 빠져 있거나 다른 구성일 수 있음. 기준가보다 1,780원 높음.'},
+ {b:'vv',n:'스마트스토어 리뷰 적립금 (작두콩차·자허블)',base:'200 / 500',own:null,cp:null,ss:'500 / 1,000',q:1,qt:'적립금 다름',note:'새 운영 기준은 일반 200원·포토 500원인데, 비타바이브 스토어의 작두콩차·자몽허니블랙티 전 옵션이 500원·1,000원으로 설정돼 있습니다. 1/4(월) 변경 예정.'},
+ {b:'vv',n:'스마트스토어 리뷰 적립금 (컬리케일)',base:'100 / 300',own:null,cp:null,ss:'150 / 300',q:1,qt:'적립금 다름',note:'새 운영 기준은 일반 100원·포토 300원으로, 12/29 내보내기 기준 스토어는 일반 150원입니다. 1/4(월) 변경 예정.'},
+ {b:'vv',n:'스마트스토어 리뷰 적립금 (혈당필름 8개)',base:'500 / 1,000',own:null,cp:null,ss:'500 / 1,500',q:1,qt:'적립금 다름',note:'혈당필름 8개만 포토 리뷰 적립금이 1,500원입니다. 1/4(월) 변경 예정.'},
+ {b:'vv',n:'브레인에센스 스토어의 비타바이브 상품',base:null,own:null,cp:null,ss:null,q:1,qt:'확인 필요',note:'브레인에센스 스마트스토어에 작두콩차 2·4박스, 혈당필름 1·3·5·7개, 앳나인 1~4개, 컬리케일 1·3·6·12개가 함께 올라가 있습니다. 작두콩차 4박스(46,600원)와 혈당필름 7개(151,200원)는 기준가표에 없는 구성입니다.'},
+ {b:'be',n:'베르베린 1개',base:47000,own:null,cp:47000,ss:47000,match:1},
+ {b:'be',n:'베르베린 2·3·4개 (쿠팡)',base:'89,300 / 126,900 / 159,800',own:null,cp:'92,300 / 129,900 / 162,800',ss:'89,300 / 126,900 / 159,800',q:1,qt:'쿠폰 추가 필요',cpo:'할인 표시 없음 · 등록가 그대로 노출',note:'스마트스토어는 기준가와 같습니다. 쿠팡 2~4개에 3,000원 쿠폰이 빠져 있어 추가가 필요합니다(12/30 확인). 쿠폰을 넣으면 89,300 / 126,900 / 159,800원이 됩니다. 쿠팡에 베르베린 옵션번호가 두 벌 등록돼 있습니다.'},
+ {b:'be',n:'트레온산 마그네슘 1~5개',base:'47,000 / 94,000 / 133,950 / 169,200 / 211,500',own:47000,cp:null,ss:'47,000 / 94,000 / 133,950 / 169,200 / 211,500',match:1,note:'쿠팡에는 바이크앤코 판매 상품이 없음.'},
+ {b:'be',n:'마그테인 일반 1~4개',base:'57,000 / 114,000 / 162,450 / 205,200',own:57000,cp:null,ss:'57,000 / 114,000 / 162,450 / 205,200',match:1,note:'쿠팡 상품(8287239678)은 등록돼 있지만 상품 페이지에는 다른 판매자(뉴트리하우스)가 보여 가격을 확인하지 못했습니다.'},
+ {b:'be',n:'마그테인 프로 1~3개',base:'69,000 / 124,200 / 175,950',own:null,cp:null,ss:'69,000 / 124,200 / 175,950',match:1},
+ {b:'be',n:'마비 에너지 스트립 1~6개',base:'39,000 / 74,100 / 105,300 / 132,600 / 156,000 / 187,200',own:39000,cp:null,ss:'39,000 / 74,100 / 105,300 / 132,600 / 156,000 / 187,200',match:1,note:'쿠팡 상품(9334541257)은 등록돼 있지만 이번에 가격은 확인하지 못했습니다.'},
+ {b:'be',n:'테아닌 1·2·3·4개',base:'38,000 / 72,200 / 102,600 / 129,200',own:null,cp:'38,000 / 72,200 / 102,600 / 129,200',ss:'38,000 / 72,200 / 102,600 / 129,200',match:1,cpo:'2개 이상 할인 표시(쿠폰 적용)'},
+ {b:'be',n:'포스파티딜세린 1·2·3·4개',base:'38,000 / 68,400 / 96,900 / 121,600',own:null,cp:'38,000 / 68,400 / 96,900 / 121,600',ss:'38,000 / 68,400 / 96,900 / 121,600',match:1,cpo:'2개 이상 할인 표시(쿠폰 적용)'},
+ {b:'be',n:'아슈와간다 1·2·3·4개',base:'28,000 / 53,200 / 75,600 / 95,200',own:null,cp:'28,000 / 53,200 / 75,600 / 95,200',ss:'28,000 (1개만 확인)',match:1,cpo:'2개 이상 할인 표시(쿠폰 적용)'},
+ {b:'be',n:'비건 오메가3 1·2·3·4개',base:'49,000 / 93,100 / 132,300 / 166,600',own:null,cp:'49,000 / 93,100 / 132,300 / 166,600',ss:'49,000 / 93,100 / 132,300 / 166,600',match:1,cpo:'2개 이상 할인 표시(쿠폰 적용)'},
+ {b:'be',n:'알파GPC 1·2·3·4개',base:'48,000 / 91,200 / 129,600 / 163,200',own:null,cp:'48,000 / 91,200 / 129,600 / 163,200',ss:'48,000 / 91,200 / 129,600 / 163,200',match:1,cpo:'2개 이상 할인 표시(쿠폰 적용)'},
+ {b:'be',n:'블랙마카 1·2·3·4개',base:'29,500 / 56,100 / 79,700 / 100,300',own:null,cp:'29,500 / 56,100 / 79,700 / 100,300',ss:'29,500 / 56,100 / 79,700 / 100,300',match:1,cpo:'2개 이상 할인 표시(쿠폰 적용)'},
+ {b:'be',n:'루테인 1·2개',base:'49,000 / 93,100',own:null,cp:'49,000 / 93,100',ss:'49,000 / 93,100',match:1},
+ {b:'be',n:'아피제닌 1개',base:38000,own:null,cp:38000,ss:38000,match:1},
+ {b:'be',n:'슬립칵테일 3종 세트 1·2개',base:'115,000 / 209,400',own:null,cp:'115,000 / 209,400',ss:null,match:1,note:'기존 판매가를 기준가로 사용(사용자 12/29).'},
+ {b:'be',n:'머쉬룸 콤플렉스6',base:null,own:null,cp:null,ss:'44,000',note:'스마트스토어에서 판매 중이지만 기준가표에 없습니다.'},
+ {b:'be',n:'11번가 판매가 (20개)',base:'자사몰+10%',own:null,cp:null,ss:null,q:1,qt:'기준가와 다름',note:'20개 중 20개가 자사몰 기준가+10%보다 400~10,500원 높습니다. 테아닌·포스파티딜세린 전 묶음, 베르베린 2·3개, 오메가3 1개에 즉시할인 10%가 걸려 있어 할인 후에는 기준가보다 낮습니다. 쿠폰·할인 설정 때문일 수 있습니다. 상품별 금액은 몰별 현황 탭에 있습니다.'},
+ {b:'be',n:'롯데온 판매가 (4개)',base:'자사몰+10%',own:null,cp:null,ss:null,q:1,qt:'기준가와 다름',note:'4개 중 4개가 자사몰 기준가+10%보다 2,400~5,700원 높습니다. 4개 모두 CM할인가가 따로 있습니다. 쿠폰·할인 설정 때문일 수 있습니다. 상품별 금액은 몰별 현황 탭에 있습니다.'},
+ {b:'be',n:'G마켓 판매가 (24개)',base:'자사몰+10%',own:null,cp:null,ss:null,q:1,qt:'기준가와 다름',note:'24개 중 24개가 자사몰 기준가+10%보다 400~8,300원 높습니다. 쿠폰·할인 설정 때문일 수 있습니다. 상품별 금액은 몰별 현황 탭에 있습니다.'},
+ {b:'be',n:'옥션 판매가 (26개)',base:'자사몰+10%',own:null,cp:null,ss:null,q:1,qt:'기준가와 다름',note:'26개 중 26개가 자사몰 기준가+10%보다 400~8,300원 높습니다. 쿠폰·할인 설정 때문일 수 있습니다. 상품별 금액은 몰별 현황 탭에 있습니다.'}
+],
+codes:[{"b": "vv", "n": "유산균 (앳나인)", "own": [["비타바이브몰 2", "https://vitavibe.co.kr/shop_view/?idx=2"], ["브레인에센스몰 67", "https://brainessence.co.kr/shop_view/?idx=67"]], "cp": "", "cpu": "", "cpv": "", "ss": "비타바이브 스토어 · 그룹 51875525 · 1개 11962400598 · 2개 11974534012 · 3개 12423063604 · 4개 12798419574 · 5개 12809932778 / 브레인에센스 스토어 · 그룹 51875819 · 1개 11975220863 · 2개 11975226612 · 3개 12580280633 · 4개 12825327722"}, {"b": "vv", "n": "혈당필름", "own": [["비타바이브몰 34", "https://vitavibe.co.kr/shop_view/?idx=34"], ["브레인에센스몰 86", "https://brainessence.co.kr/shop_view/?idx=86"]], "cp": "9579695413", "cpu": "https://www.coupang.com/vp/products/9579695413", "cpv": "1개 95323540401 · 2개 96040870092 · 3개 95561402678 · 5개 95561402677 · (바이크앤코 계정에도 1개 옵션 95577375497 등록)", "ss": "비타바이브 스토어 · 그룹 50994905 · 1개 13457669942 · 3개 13531491895 · 5개 13531496692 · 8개 13856489722 / 브레인에센스 스토어 · 그룹 51065982 · 1개 13548250253 · 3개 13586593409 · 5개 13586598977 · 7개 13586603159"}, {"b": "vv", "n": "작두콩차", "own": [["비타바이브몰 37", "https://vitavibe.co.kr/shop_view/?idx=37"], ["브레인에센스몰 90", "https://brainessence.co.kr/shop_view/?idx=90"]], "cp": "9533880904", "cpu": "https://www.coupang.com/vp/products/9533880904", "cpv": "1개 95384654589 · 3개 95462730975 · 6개 95462730977", "ss": "비타바이브 스토어 · 그룹 51162495 · 1개 13486919537 · 3개 13554345882 · 6개 13554349215 · 8개 13856609273 · 12개 13856611345 / 브레인에센스 스토어 · 2개 13641153757 · 4개 13641181057"}, {"b": "vv", "n": "자몽허니블랙티", "own": [["비타바이브몰 113", "https://vitavibe.co.kr/shop_view/?idx=113"]], "cp": "9828148386", "cpu": "https://www.coupang.com/vp/products/9828148386", "cpv": "1개 96346770829 · 3개 96383447188 · 5개 96383447187", "ss": "그룹 58650605 · 1개 13853544315 · 3개 13871317875 · 5개 13871322377 · 8개 13942639025 · 12개 13942641368"}, {"b": "vv", "n": "컬리케일", "own": [["비타바이브몰 11", "https://vitavibe.co.kr/shop_view/?idx=11"], ["브레인에센스몰 79", "https://brainessence.co.kr/shop_view/?idx=79"]], "cp": "9154714860", "cpu": "https://www.coupang.com/vp/products/9154714860", "cpv": "8,900원 93929264235 · 17,800원 93929264241 · 20,700원 93929264242 · 35,400원 93989389981", "ss": "비타바이브 스토어 · 그룹 50577296 · 1개 12597049553 · 3개 12598606210 · 6개 12598614457 · 12개 12598620256 / 브레인에센스 스토어 · 1개 12766682034 · 1개 12766680390 · 1개 12766677290 · 1개 12766671084"}, {"b": "vv", "n": "혈당필름 선물세트", "own": [["비타바이브몰 64", "https://vitavibe.co.kr/shop_view/?idx=64"]], "cp": "", "cpu": "", "cpv": "", "ss": "세트 1개 13729488669 · 세트 2개 13856496800"}, {"b": "vv", "n": "유산균 선물세트", "own": [["비타바이브몰 46", "https://vitavibe.co.kr/shop_view/?idx=46"]], "cp": "", "cpu": "", "cpv": "", "ss": "세트 1개 13035285608 · 세트 2개 13856400680"}, {"b": "be", "n": "트레온산 마그네슘", "own": [["38", "https://brainessence.co.kr/shop_view/?idx=38"]], "cp": "", "cpu": "", "cpv": "", "ss": "그룹 52991870 · 1개 9177165195 · 2개 9239257770 · 3개 11574440698 · 4개 11574445041 · 5개 11574454302"}, {"b": "be", "n": "마그테인 일반 (마그슈틱스)", "own": [["83", "https://brainessence.co.kr/shop_view/?idx=83"]], "cp": "8287239678", "cpu": "https://www.coupang.com/vp/products/8287239678", "cpv": "1개 94757891802 · 2개 94757891805 · 3개 94757891803 · 4개 94757891801", "ss": "그룹 60626531 · 1개 13089321058 · 2개 13089337423 · 3개 13089339638 · 4개 13089345632"}, {"b": "be", "n": "마그테인 프로", "own": [], "cp": "", "cpu": "", "cpv": "", "ss": "그룹 60626829 · 1개 10244121730 · 2개 12381431104 · 3개 13244251718"}, {"b": "be", "n": "키도캄", "own": [], "cp": "", "cpu": "", "cpv": "", "ss": ""}, {"b": "be", "n": "나이트 타임 콤플렉스", "own": [["91", "https://brainessence.co.kr/shop_view/?idx=91"]], "cp": "", "cpu": "", "cpv": "", "ss": "그룹 60271970 · 1개 13942936287 · 1개 13942926970 · 1개 13942926128 · 1개 13942925622 · 1개 13942922217"}, {"b": "be", "n": "마비 에너지 스트립", "own": [["80", "https://brainessence.co.kr/shop_view/?idx=80"]], "cp": "9334541257", "cpu": "https://www.coupang.com/vp/products/9334541257", "cpv": "1개 94640587008 · 2개 94640587004 · 3개 94640587005 · 4개 94640587007 · 5개 94640587006 · 6개 94640587003", "ss": "1개 12979074317 · 2개 13021885417 · 3개 13021889924 · 4개 13021896474 · 5개 13021898548 · 6개 13021900365"}, {"b": "be", "n": "슬립칵테일 3종 세트", "own": [["51", "https://brainessence.co.kr/shop_view/?idx=51"]], "cp": "7816775606", "cpu": "https://www.coupang.com/vp/products/7816775606", "cpv": "1세트 88279170057 · 2개 88383892410", "ss": ""}, {"b": "be", "n": "테아닌", "own": [["49", "https://brainessence.co.kr/shop_view/?idx=49"]], "cp": "7816769964", "cpu": "https://www.coupang.com/vp/products/7816769964", "cpv": "1개 88279140370 · 2개 88279140376 · 3개 88279140363 · 4개 88279140373", "ss": "그룹 58836679 · 1개 9713080891 · 2개 13244134560 · 3개 13244138119 · 4개 13244140979"}, {"b": "be", "n": "아피제닌", "own": [["48", "https://brainessence.co.kr/shop_view/?idx=48"]], "cp": "7800094897", "cpu": "https://www.coupang.com/vp/products/7800094897", "cpv": "1개 88184612147", "ss": "1개 9646080868"}, {"b": "be", "n": "베르베린", "own": [["54", "https://brainessence.co.kr/shop_view/?idx=54"]], "cp": "8524402040", "cpu": "https://www.coupang.com/vp/products/8524402040", "cpv": "1개 91690269071 · 2개 91690269091 · 3개 91690269097 · 4개 91690269080 · 1개 95769158181 · 2개 95769158184 · 3개 95769158183 · 4개 95769158182 (옵션번호가 두 벌 등록돼 있음)", "ss": "그룹 50585131 · 1개 11236578510 · 2개 11441359018 · 3개 11572873088 · 4개 11572878453"}, {"b": "be", "n": "포스파티딜세린", "own": [["42", "https://brainessence.co.kr/shop_view/?idx=42"]], "cp": "7656506201", "cpu": "https://www.coupang.com/vp/products/7656506201", "cpv": "1개 87469554366 · 2개 87469554314 · 3개 87469554349 · 4개 87469554332", "ss": "그룹 60061431 · 1개 9364354546 · 2개 13244088776 · 3개 13244091438 · 4개 13244093674"}, {"b": "be", "n": "알파GPC", "own": [["39", "https://brainessence.co.kr/shop_view/?idx=39"]], "cp": "7656668078", "cpu": "https://www.coupang.com/vp/products/7656668078", "cpv": "1개 87470365106 · 2개 87470365112 · 3개 87470365103 · 4개 87470365097", "ss": "그룹 58836523 · 1개 9581083380 · 2개 9581097285 · 3개 13244182961 · 4개 13244185185"}, {"b": "be", "n": "루테인", "own": [["64", "https://brainessence.co.kr/shop_view/?idx=64"]], "cp": "9792732695", "cpu": "https://www.coupang.com/vp/products/9792732695", "cpv": "1개 96234849005 · 2개 96234849004", "ss": "1개 11692518583 · 2개 11692567183"}, {"b": "be", "n": "아슈와간다", "own": [], "cp": "7731110371", "cpu": "https://www.coupang.com/vp/products/7731110371", "cpv": "1개 87844742485 · 2개 87844742501 · 3개 87844742436 · 4개 87844742462", "ss": "1개 9385293205"}, {"b": "be", "n": "비건 오메가3", "own": [], "cp": "9816517837", "cpu": "https://www.coupang.com/vp/products/9816517837", "cpv": "1개 96310951888 · 2개 96310951890 · 3개 96310951889 · 4개 96310951891", "ss": "그룹 58836586 · 1개 12598685373 · 2개 12712587323 · 3개 12712595177 · 4개 12712598035"}, {"b": "be", "n": "블랙마카", "own": [], "cp": "9474562209", "cpu": "https://www.coupang.com/vp/products/9474562209", "cpv": "1개 95155877756 · 2개 95155877753 · 3개 95155877755 · 4개 95157564746", "ss": "1개 13347276646 · 2개 13347344092 · 3개 13347349537 · 4개 13347353425"}],
+ideas:[
+ ['데일리 가격 확인','몰별 현재가를 매일 아침 기준가와 대조해 다른 것만 알려드리는 방식이 가장 가볍습니다. 쿠팡은 대시보드에 연동된 쿠팡 API로 옵션별 판매가를 읽을 수 있으면 가장 정확하고, 안 되면 이 페이지의 상품코드로 상품 페이지를 하루 한 번 확인합니다. 네이버는 제 브라우저가 막혀 있어 스마트스토어 커머스 API(대시보드 연동분)나 엑셀 내보내기가 필요합니다.'],
+ ['프로모션을 쉽게 반영하는 법','"진행 중 프로모션" 시트에 몰·상품·옵션·행사가·기간 다섯 칸만 적으면, 그 기간에는 기준가 대신 행사가와 비교하고 끝나면 자동으로 기준가로 돌아가게 합니다. 이 페이지의 계산기로 행사가의 공헌이익을 먼저 확인하고 시트에 올리는 순서를 권합니다.'],
+ ['타몰 프로모션 제안을 쉽게','캘린더의 몰 행사마다 "이 몰에서 이 가격까지 내려도 이익률 20% 유지" 같은 하한가를 상품·묶음별로 미리 계산해 두면, MD 제안이 올 때 바로 수락·거절을 정할 수 있습니다. 하한가 표는 다음 단계에서 이 탭에 붙일 수 있습니다.'],
+ ['대시보드 상품리스트 맞추기','이 탭은 보내주신 기준가표를 따릅니다. 대시보드 상품리스트에는 작두콩차 묶음(29,800·56,200원), 자몽허니블랙티(12,600원), 베르베린(44,000원)이 예전 값으로 남아 있어, 대시보드도 맞추면 데일리 확인의 오알림이 줄어듭니다.']
+]
+};
+</script>
+<!-- ===== 몰별 현황 데이터: 몰별 상품·옵션 코드, 가격, 링크 ===== -->
+<script>
+window.MALL={"updated": "2026-12-30", "malls": [{"id": "own_be", "brand": "be", "label": "자사몰", "full": "자사몰 · 브레인에센스몰", "fee": "자사몰", "note": "아임웹 상품번호(idx) 기준. 옵션별 판매가는 기준가표 금액(자사몰 = 기준가)입니다."}, {"id": "ss_be", "brand": "be", "label": "스마트스토어", "full": "스마트스토어 · 브레인에센스", "fee": "스마트스토어", "note": "12/29 내보내기 파일의 할인가입니다. 비타바이브 상품도 함께 올라가 있습니다."}, {"id": "cp_be", "brand": "be", "label": "쿠팡", "full": "쿠팡 · 바이크앤코", "fee": "쿠팡", "note": "Wing 상품 내보내기의 노출상품ID·옵션ID와 12/29 상품 페이지 최종 판매가입니다. 고객 배송비 9,000원은 별도로 붙습니다."}, {"id": "gm_be", "brand": "be", "label": "G마켓", "full": "G마켓", "fee": "G마켓·옥션", "ext": true, "note": "12/30 전달 파일의 판매가입니다. 레스베라트롤(판매 종료)은 뺐습니다."}, {"id": "au_be", "brand": "be", "label": "옥션", "full": "옥션", "fee": "G마켓·옥션", "ext": true, "note": "12/30 전달 파일의 판매가입니다. 마스터상품번호는 G마켓과 같습니다. 레스베라트롤(판매 종료)은 뺐습니다."}, {"id": "st_be", "brand": "be", "label": "11번가", "full": "11번가", "fee": "11번가", "ext": true, "note": "12/30 전달 파일의 판매가(즉시할인 전)입니다. 즉시할인은 메모에 적었습니다."}, {"id": "lo_be", "brand": "be", "label": "롯데온", "full": "롯데온", "fee": "롯데온", "ext": true, "note": "12/30 전달 파일의 판매가입니다. 팔로산토·인센스·아로마 램프는 브레인에센스 상품이 아니라 뺐습니다."}, {"id": "kk_be", "brand": "be", "label": "카카오", "full": "카카오", "fee": null, "note": "준비 중"}, {"id": "own_vv", "brand": "vv", "label": "자사몰", "full": "자사몰 · 비타바이브몰", "fee": "자사몰", "note": "아임웹 상품 번호(idx) 기준, 12/29 메인 페이지에서 읽은 1개 가격입니다."}, {"id": "ss_vv", "brand": "vv", "label": "스마트스토어", "full": "스마트스토어 · 비타바이브", "fee": "스마트스토어", "note": "12/29 내보내기 파일의 할인가입니다."}, {"id": "cp_vv", "brand": "vv", "label": "쿠팡", "full": "쿠팡 · 채움앤코", "fee": "쿠팡", "note": "12/29 상품 페이지에서 본 최종 판매가(쿠폰·할인 적용 후)입니다."}], "rows": [{"m": "own_vv", "b": "vv", "p": "유산균 (앳나인)", "k": 1, "n": "[예약구매] 멜라토닌 유산균 앳나인", "c": [["상품번호(idx)", "2"]], "pr": 29600, "u": "https://vitavibe.co.kr/shop_view/?idx=2", "note": ""}, {"m": "own_vv", "b": "vv", "p": "유산균 선물세트", "k": 1, "n": "[예약구매] 앳나인 선물세트", "c": [["상품번호(idx)", "46"]], "pr": 57700, "u": "https://vitavibe.co.kr/shop_view/?idx=46", "note": ""}, {"m": "own_vv", "b": "vv", "p": "혈당필름", "k": 1, "n": "스파이크 디펜스 혈당케어 필름", "c": [["상품번호(idx)", "34"]], "pr": 27000, "u": "https://vitavibe.co.kr/shop_view/?idx=34", "note": ""}, {"m": "own_vv", "b": "vv", "p": "혈당필름 선물세트", "k": 1, "n": "혈당케어 필름 선물세트", "c": [["상품번호(idx)", "64"]], "pr": 56000, "u": "https://vitavibe.co.kr/shop_view/?idx=64", "note": ""}, {"m": "own_vv", "b": "vv", "p": "작두콩차", "k": 1, "n": "국산 100% 작두콩차 액상 스틱", "c": [["상품번호(idx)", "37"]], "pr": 13700, "u": "https://vitavibe.co.kr/shop_view/?idx=37", "note": ""}, {"m": "own_vv", "b": "vv", "p": "자몽허니블랙티", "k": 1, "n": "저당 저칼로리 자몽허니블랙티", "c": [["상품번호(idx)", "113"]], "pr": 13700, "u": "https://vitavibe.co.kr/shop_view/?idx=113", "note": ""}, {"m": "own_vv", "b": "vv", "p": "컬리케일", "k": 1, "n": "유기농 컬리케일", "c": [["상품번호(idx)", "11"]], "pr": 8900, "u": "https://vitavibe.co.kr/shop_view/?idx=11", "note": ""}, {"m": "own_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 1, "n": "나이트 타임 컴플렉스 90캡슐", "c": [["상품번호(idx)", "91"]], "pr": 49000, "u": "https://brainessence.co.kr/shop_view/?idx=91", "note": ""}, {"m": "own_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 2, "n": "나이트 타임 컴플렉스 90캡슐", "c": [["상품번호(idx)", "91"]], "pr": 93100, "u": "https://brainessence.co.kr/shop_view/?idx=91", "note": ""}, {"m": "own_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 3, "n": "나이트 타임 컴플렉스 90캡슐", "c": [["상품번호(idx)", "91"]], "pr": 132300, "u": "https://brainessence.co.kr/shop_view/?idx=91", "note": ""}, {"m": "own_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 4, "n": "나이트 타임 컴플렉스 90캡슐", "c": [["상품번호(idx)", "91"]], "pr": 166600, "u": "https://brainessence.co.kr/shop_view/?idx=91", "note": ""}, {"m": "own_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 5, "n": "나이트 타임 컴플렉스 90캡슐", "c": [["상품번호(idx)", "91"]], "pr": 208300, "u": "https://brainessence.co.kr/shop_view/?idx=91", "note": ""}, {"m": "own_be", "b": "be", "p": "트레온산 마그네슘", "k": 1, "n": "타임헬스 트레온산 마그네슘", "c": [["상품번호(idx)", "38"]], "pr": 47000, "u": "https://brainessence.co.kr/shop_view/?idx=38", "note": ""}, {"m": "own_be", "b": "be", "p": "트레온산 마그네슘", "k": 2, "n": "타임헬스 트레온산 마그네슘", "c": [["상품번호(idx)", "38"]], "pr": 94000, "u": "https://brainessence.co.kr/shop_view/?idx=38", "note": ""}, {"m": "own_be", "b": "be", "p": "트레온산 마그네슘", "k": 3, "n": "타임헬스 트레온산 마그네슘", "c": [["상품번호(idx)", "38"]], "pr": 133950, "u": "https://brainessence.co.kr/shop_view/?idx=38", "note": ""}, {"m": "own_be", "b": "be", "p": "트레온산 마그네슘", "k": 4, "n": "타임헬스 트레온산 마그네슘", "c": [["상품번호(idx)", "38"]], "pr": 169200, "u": "https://brainessence.co.kr/shop_view/?idx=38", "note": ""}, {"m": "own_be", "b": "be", "p": "트레온산 마그네슘", "k": 5, "n": "타임헬스 트레온산 마그네슘", "c": [["상품번호(idx)", "38"]], "pr": 211500, "u": "https://brainessence.co.kr/shop_view/?idx=38", "note": ""}, {"m": "own_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 1, "n": "마그슈틱스 마그테인 트레온산 마그네슘", "c": [["상품번호(idx)", "83"]], "pr": 57000, "u": "https://brainessence.co.kr/shop_view/?idx=83", "note": ""}, {"m": "own_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 2, "n": "마그슈틱스 마그테인 트레온산 마그네슘", "c": [["상품번호(idx)", "83"]], "pr": 114000, "u": "https://brainessence.co.kr/shop_view/?idx=83", "note": ""}, {"m": "own_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 3, "n": "마그슈틱스 마그테인 트레온산 마그네슘", "c": [["상품번호(idx)", "83"]], "pr": 162450, "u": "https://brainessence.co.kr/shop_view/?idx=83", "note": ""}, {"m": "own_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 4, "n": "마그슈틱스 마그테인 트레온산 마그네슘", "c": [["상품번호(idx)", "83"]], "pr": 205200, "u": "https://brainessence.co.kr/shop_view/?idx=83", "note": ""}, {"m": "own_be", "b": "be", "p": "마비 에너지 스트립", "k": 1, "n": "마비 에너지 스트립", "c": [["상품번호(idx)", "80"]], "pr": 39000, "u": "https://brainessence.co.kr/shop_view/?idx=80", "note": ""}, {"m": "own_be", "b": "be", "p": "마비 에너지 스트립", "k": 2, "n": "마비 에너지 스트립", "c": [["상품번호(idx)", "80"]], "pr": 74100, "u": "https://brainessence.co.kr/shop_view/?idx=80", "note": ""}, {"m": "own_be", "b": "be", "p": "마비 에너지 스트립", "k": 3, "n": "마비 에너지 스트립", "c": [["상품번호(idx)", "80"]], "pr": 105300, "u": "https://brainessence.co.kr/shop_view/?idx=80", "note": ""}, {"m": "own_be", "b": "be", "p": "마비 에너지 스트립", "k": 4, "n": "마비 에너지 스트립", "c": [["상품번호(idx)", "80"]], "pr": 132600, "u": "https://brainessence.co.kr/shop_view/?idx=80", "note": ""}, {"m": "own_be", "b": "be", "p": "마비 에너지 스트립", "k": 5, "n": "마비 에너지 스트립", "c": [["상품번호(idx)", "80"]], "pr": 156000, "u": "https://brainessence.co.kr/shop_view/?idx=80", "note": ""}, {"m": "own_be", "b": "be", "p": "마비 에너지 스트립", "k": 6, "n": "마비 에너지 스트립", "c": [["상품번호(idx)", "80"]], "pr": 187200, "u": "https://brainessence.co.kr/shop_view/?idx=80", "note": ""}, {"m": "own_be", "b": "be", "p": "슬립칵테일 3종 세트 (원가 추정)", "k": 1, "n": "슬립칵테일 3종 세트", "c": [["상품번호(idx)", "51"]], "pr": 115000, "u": "https://brainessence.co.kr/shop_view/?idx=51", "note": ""}, {"m": "own_be", "b": "be", "p": "슬립칵테일 3종 세트 (원가 추정)", "k": 2, "n": "슬립칵테일 3종 세트", "c": [["상품번호(idx)", "51"]], "pr": 209400, "u": "https://brainessence.co.kr/shop_view/?idx=51", "note": ""}, {"m": "own_be", "b": "be", "p": "테아닌 2개월", "k": 1, "n": "타임헬스 테아닌", "c": [["상품번호(idx)", "49"]], "pr": 38000, "u": "https://brainessence.co.kr/shop_view/?idx=49", "note": ""}, {"m": "own_be", "b": "be", "p": "테아닌 2개월", "k": 2, "n": "타임헬스 테아닌", "c": [["상품번호(idx)", "49"]], "pr": 72200, "u": "https://brainessence.co.kr/shop_view/?idx=49", "note": ""}, {"m": "own_be", "b": "be", "p": "테아닌 2개월", "k": 3, "n": "타임헬스 테아닌", "c": [["상품번호(idx)", "49"]], "pr": 102600, "u": "https://brainessence.co.kr/shop_view/?idx=49", "note": ""}, {"m": "own_be", "b": "be", "p": "테아닌 2개월", "k": 4, "n": "타임헬스 테아닌", "c": [["상품번호(idx)", "49"]], "pr": 129200, "u": "https://brainessence.co.kr/shop_view/?idx=49", "note": ""}, {"m": "own_be", "b": "be", "p": "아피제닌 4개월", "k": 1, "n": "타임헬스 아피제닌", "c": [["상품번호(idx)", "48"]], "pr": 38000, "u": "https://brainessence.co.kr/shop_view/?idx=48", "note": ""}, {"m": "own_be", "b": "be", "p": "베르베린", "k": 1, "n": "타임헬스 파이토좀 베르베린", "c": [["상품번호(idx)", "54"]], "pr": 47000, "u": "https://brainessence.co.kr/shop_view/?idx=54", "note": ""}, {"m": "own_be", "b": "be", "p": "베르베린", "k": 2, "n": "타임헬스 파이토좀 베르베린", "c": [["상품번호(idx)", "54"]], "pr": 89300, "u": "https://brainessence.co.kr/shop_view/?idx=54", "note": ""}, {"m": "own_be", "b": "be", "p": "베르베린", "k": 3, "n": "타임헬스 파이토좀 베르베린", "c": [["상품번호(idx)", "54"]], "pr": 126900, "u": "https://brainessence.co.kr/shop_view/?idx=54", "note": ""}, {"m": "own_be", "b": "be", "p": "베르베린", "k": 4, "n": "타임헬스 파이토좀 베르베린", "c": [["상품번호(idx)", "54"]], "pr": 159800, "u": "https://brainessence.co.kr/shop_view/?idx=54", "note": ""}, {"m": "own_be", "b": "be", "p": "베르베린", "k": 5, "n": "타임헬스 파이토좀 베르베린", "c": [["상품번호(idx)", "54"]], "pr": 192700, "u": "https://brainessence.co.kr/shop_view/?idx=54", "note": ""}, {"m": "own_be", "b": "be", "p": "포스파티딜세린", "k": 1, "n": "타임헬스 포스파티딜세린", "c": [["상품번호(idx)", "42"]], "pr": 38000, "u": "https://brainessence.co.kr/shop_view/?idx=42", "note": ""}, {"m": "own_be", "b": "be", "p": "포스파티딜세린", "k": 2, "n": "타임헬스 포스파티딜세린", "c": [["상품번호(idx)", "42"]], "pr": 68400, "u": "https://brainessence.co.kr/shop_view/?idx=42", "note": ""}, {"m": "own_be", "b": "be", "p": "포스파티딜세린", "k": 3, "n": "타임헬스 포스파티딜세린", "c": [["상품번호(idx)", "42"]], "pr": 96900, "u": "https://brainessence.co.kr/shop_view/?idx=42", "note": ""}, {"m": "own_be", "b": "be", "p": "포스파티딜세린", "k": 4, "n": "타임헬스 포스파티딜세린", "c": [["상품번호(idx)", "42"]], "pr": 121600, "u": "https://brainessence.co.kr/shop_view/?idx=42", "note": ""}, {"m": "own_be", "b": "be", "p": "알파GPC 2개월", "k": 1, "n": "타임헬스 알파GPC", "c": [["상품번호(idx)", "39"]], "pr": 48000, "u": "https://brainessence.co.kr/shop_view/?idx=39", "note": ""}, {"m": "own_be", "b": "be", "p": "알파GPC 2개월", "k": 2, "n": "타임헬스 알파GPC", "c": [["상품번호(idx)", "39"]], "pr": 91200, "u": "https://brainessence.co.kr/shop_view/?idx=39", "note": ""}, {"m": "own_be", "b": "be", "p": "알파GPC 2개월", "k": 3, "n": "타임헬스 알파GPC", "c": [["상품번호(idx)", "39"]], "pr": 129600, "u": "https://brainessence.co.kr/shop_view/?idx=39", "note": ""}, {"m": "own_be", "b": "be", "p": "알파GPC 2개월", "k": 4, "n": "타임헬스 알파GPC", "c": [["상품번호(idx)", "39"]], "pr": 163200, "u": "https://brainessence.co.kr/shop_view/?idx=39", "note": ""}, {"m": "own_be", "b": "be", "p": "루테인 4개월", "k": 1, "n": "타임헬스 루테인", "c": [["상품번호(idx)", "64"]], "pr": 49000, "u": "https://brainessence.co.kr/shop_view/?idx=64", "note": ""}, {"m": "own_be", "b": "be", "p": "루테인 4개월", "k": 2, "n": "타임헬스 루테인", "c": [["상품번호(idx)", "64"]], "pr": 93100, "u": "https://brainessence.co.kr/shop_view/?idx=64", "note": ""}, {"m": "own_be", "b": "be", "p": "루테인 4개월", "k": 3, "n": "타임헬스 루테인", "c": [["상품번호(idx)", "64"]], "pr": 132300, "u": "https://brainessence.co.kr/shop_view/?idx=64", "note": ""}, {"m": "own_be", "b": "be", "p": "루테인 4개월", "k": 4, "n": "타임헬스 루테인", "c": [["상품번호(idx)", "64"]], "pr": 166600, "u": "https://brainessence.co.kr/shop_view/?idx=64", "note": ""}, {"m": "own_be", "b": "vv", "p": "유산균 (앳나인)", "k": 1, "n": "[국내] 비타바이브 앳나인", "c": [["상품번호(idx)", "67"]], "pr": 37000, "u": "https://brainessence.co.kr/shop_view/?idx=67", "note": "메인 화면 표시가 29,600원(예약구매가)"}, {"m": "own_be", "b": "vv", "p": "유산균 (앳나인)", "k": 2, "n": "[국내] 비타바이브 앳나인", "c": [["상품번호(idx)", "67"]], "pr": 70300, "u": "https://brainessence.co.kr/shop_view/?idx=67", "note": ""}, {"m": "own_be", "b": "vv", "p": "유산균 (앳나인)", "k": 3, "n": "[국내] 비타바이브 앳나인", "c": [["상품번호(idx)", "67"]], "pr": 99900, "u": "https://brainessence.co.kr/shop_view/?idx=67", "note": ""}, {"m": "own_be", "b": "vv", "p": "유산균 (앳나인)", "k": 4, "n": "[국내] 비타바이브 앳나인", "c": [["상품번호(idx)", "67"]], "pr": 125800, "u": "https://brainessence.co.kr/shop_view/?idx=67", "note": ""}, {"m": "own_be", "b": "vv", "p": "유산균 (앳나인)", "k": 5, "n": "[국내] 비타바이브 앳나인", "c": [["상품번호(idx)", "67"]], "pr": 148000, "u": "https://brainessence.co.kr/shop_view/?idx=67", "note": ""}, {"m": "own_be", "b": "vv", "p": "혈당필름", "k": 1, "n": "[국내] 비타바이브 혈당케어 필름", "c": [["상품번호(idx)", "86"]], "pr": 27000, "u": "https://brainessence.co.kr/shop_view/?idx=86", "note": ""}, {"m": "own_be", "b": "vv", "p": "혈당필름", "k": 2, "n": "[국내] 비타바이브 혈당케어 필름", "c": [["상품번호(idx)", "86"]], "pr": 51300, "u": "https://brainessence.co.kr/shop_view/?idx=86", "note": ""}, {"m": "own_be", "b": "vv", "p": "혈당필름", "k": 3, "n": "[국내] 비타바이브 혈당케어 필름", "c": [["상품번호(idx)", "86"]], "pr": 72900, "u": "https://brainessence.co.kr/shop_view/?idx=86", "note": ""}, {"m": "own_be", "b": "vv", "p": "혈당필름", "k": 4, "n": "[국내] 비타바이브 혈당케어 필름", "c": [["상품번호(idx)", "86"]], "pr": 91800, "u": "https://brainessence.co.kr/shop_view/?idx=86", "note": ""}, {"m": "own_be", "b": "vv", "p": "혈당필름", "k": 5, "n": "[국내] 비타바이브 혈당케어 필름", "c": [["상품번호(idx)", "86"]], "pr": 114800, "u": "https://brainessence.co.kr/shop_view/?idx=86", "note": ""}, {"m": "own_be", "b": "vv", "p": "혈당필름", "k": 6, "n": "[국내] 비타바이브 혈당케어 필름", "c": [["상품번호(idx)", "86"]], "pr": 162000, "u": "https://brainessence.co.kr/shop_view/?idx=86", "note": ""}, {"m": "own_be", "b": "vv", "p": "혈당필름", "k": 8, "n": "[국내] 비타바이브 혈당케어 필름", "c": [["상품번호(idx)", "86"]], "pr": 172800, "u": "https://brainessence.co.kr/shop_view/?idx=86", "note": ""}, {"m": "own_be", "b": "vv", "p": "작두콩차", "k": 1, "n": "[국내] 비타바이브 작두콩차", "c": [["상품번호(idx)", "90"]], "pr": 13700, "u": "https://brainessence.co.kr/shop_view/?idx=90", "note": ""}, {"m": "own_be", "b": "vv", "p": "작두콩차", "k": 2, "n": "[국내] 비타바이브 작두콩차", "c": [["상품번호(idx)", "90"]], "pr": 23300, "u": "https://brainessence.co.kr/shop_view/?idx=90", "note": ""}, {"m": "own_be", "b": "vv", "p": "작두콩차", "k": 3, "n": "[국내] 비타바이브 작두콩차", "c": [["상품번호(idx)", "90"]], "pr": 34900, "u": "https://brainessence.co.kr/shop_view/?idx=90", "note": ""}, {"m": "own_be", "b": "vv", "p": "작두콩차", "k": 5, "n": "[국내] 비타바이브 작두콩차", "c": [["상품번호(idx)", "90"]], "pr": 58200, "u": "https://brainessence.co.kr/shop_view/?idx=90", "note": ""}, {"m": "own_be", "b": "vv", "p": "작두콩차", "k": 6, "n": "[국내] 비타바이브 작두콩차", "c": [["상품번호(idx)", "90"]], "pr": 65800, "u": "https://brainessence.co.kr/shop_view/?idx=90", "note": ""}, {"m": "own_be", "b": "vv", "p": "작두콩차", "k": 8, "n": "[국내] 비타바이브 작두콩차", "c": [["상품번호(idx)", "90"]], "pr": 87700, "u": "https://brainessence.co.kr/shop_view/?idx=90", "note": ""}, {"m": "own_be", "b": "vv", "p": "작두콩차", "k": 10, "n": "[국내] 비타바이브 작두콩차", "c": [["상품번호(idx)", "90"]], "pr": 109600, "u": "https://brainessence.co.kr/shop_view/?idx=90", "note": ""}, {"m": "own_be", "b": "vv", "p": "작두콩차", "k": 12, "n": "[국내] 비타바이브 작두콩차", "c": [["상품번호(idx)", "90"]], "pr": 131500, "u": "https://brainessence.co.kr/shop_view/?idx=90", "note": ""}, {"m": "own_be", "b": "vv", "p": "컬리케일", "k": 1, "n": "[국내] 비타바이브 컬리케일", "c": [["상품번호(idx)", "79"]], "pr": 8900, "u": "https://brainessence.co.kr/shop_view/?idx=79", "note": ""}, {"m": "own_be", "b": "vv", "p": "컬리케일", "k": 2, "n": "[국내] 비타바이브 컬리케일", "c": [["상품번호(idx)", "79"]], "pr": 16020, "u": "https://brainessence.co.kr/shop_view/?idx=79", "note": ""}, {"m": "own_be", "b": "vv", "p": "컬리케일", "k": 3, "n": "[국내] 비타바이브 컬리케일", "c": [["상품번호(idx)", "79"]], "pr": 20700, "u": "https://brainessence.co.kr/shop_view/?idx=79", "note": ""}, {"m": "own_be", "b": "vv", "p": "컬리케일", "k": 6, "n": "[국내] 비타바이브 컬리케일", "c": [["상품번호(idx)", "79"]], "pr": 35400, "u": "https://brainessence.co.kr/shop_view/?idx=79", "note": ""}, {"m": "own_be", "b": "vv", "p": "컬리케일", "k": 12, "n": "[국내] 비타바이브 컬리케일", "c": [["상품번호(idx)", "79"]], "pr": 61200, "u": "https://brainessence.co.kr/shop_view/?idx=79", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "자몽허니블랙티", "k": 12, "n": "비타바이브 저당 저칼로리 자몽허니블랙티 20개입, 12개", "c": [["그룹상품번호", "-"], ["상품번호", "13942641368"], ["네이버쇼핑상품번호", "91487152904"]], "pr": 133000, "u": "https://smartstore.naver.com/vitavibe/products/13942641368", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "자몽허니블랙티", "k": 8, "n": "비타바이브 저당 저칼로리 자몽허니블랙티 20개입, 8개", "c": [["그룹상품번호", "-"], ["상품번호", "13942639025"], ["네이버쇼핑상품번호", "91487150561"]], "pr": 89900, "u": "https://smartstore.naver.com/vitavibe/products/13942639025", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "자몽허니블랙티", "k": 5, "n": "비타바이브 저당 저칼로리 자몽허니블랙티 20개입, 5개", "c": [["그룹상품번호", "58650605"], ["상품번호", "13871322377"], ["네이버쇼핑상품번호", "91415833755"]], "pr": 59600, "u": "https://smartstore.naver.com/vitavibe/products/13871322377", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "자몽허니블랙티", "k": 3, "n": "비타바이브 저당 저칼로리 자몽허니블랙티 20개입, 3개", "c": [["그룹상품번호", "58650605"], ["상품번호", "13871317875"], ["네이버쇼핑상품번호", "91415829253"]], "pr": 36600, "u": "https://smartstore.naver.com/vitavibe/products/13871317875", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "작두콩차", "k": 12, "n": "비타바이브 국산 볶은 작두콩차 액상 스틱 15개입, 12개", "c": [["그룹상품번호", "-"], ["상품번호", "13856611345"], ["네이버쇼핑상품번호", "91401122723"]], "pr": 131500, "u": "https://smartstore.naver.com/vitavibe/products/13856611345", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "작두콩차", "k": 8, "n": "비타바이브 국산 볶은 작두콩차 액상 스틱 15개입, 8개", "c": [["그룹상품번호", "-"], ["상품번호", "13856609273"], ["네이버쇼핑상품번호", "91401120651"]], "pr": 87700, "u": "https://smartstore.naver.com/vitavibe/products/13856609273", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "혈당필름 선물세트", "k": 2, "n": "비타바이브 스파이크 디펜스 혈당케어 선물세트 2개 바나바잎 필름 영양제", "c": [["그룹상품번호", "-"], ["상품번호", "13856496800"], ["네이버쇼핑상품번호", "91401008178"]], "pr": 105900, "u": "https://smartstore.naver.com/vitavibe/products/13856496800", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "혈당필름", "k": 8, "n": "비타바이브 스파이크 디펜스 식후 혈당케어 영양제 관리 필름 바나바잎 30매, 8개", "c": [["그룹상품번호", "-"], ["상품번호", "13856489722"], ["네이버쇼핑상품번호", "91401001100"]], "pr": 172800, "u": "https://smartstore.naver.com/vitavibe/products/13856489722", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "유산균 선물세트", "k": 2, "n": "멜라토닌 유산균 비타바이브 프로바이오틱스 앳나인 선물세트 2개 (4개월분)", "c": [["그룹상품번호", "-"], ["상품번호", "13856400680"], ["네이버쇼핑상품번호", "91400912058"]], "pr": 127900, "u": "https://smartstore.naver.com/vitavibe/products/13856400680", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "자몽허니블랙티", "k": 1, "n": "비타바이브 저당 저칼로리 자몽허니블랙티 20개입, 1개", "c": [["그룹상품번호", "58650605"], ["상품번호", "13853544315"], ["네이버쇼핑상품번호", "91398055693"]], "pr": 13700, "u": "https://smartstore.naver.com/vitavibe/products/13853544315", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "혈당필름 선물세트", "k": 1, "n": "비타바이브 스파이크 디펜스 혈당케어 선물세트 바나바잎 필름 영양제", "c": [["그룹상품번호", "-"], ["상품번호", "13729488669"], ["네이버쇼핑상품번호", "91274000031"]], "pr": 56000, "u": "https://smartstore.naver.com/vitavibe/products/13729488669", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "작두콩차", "k": 6, "n": "비타바이브 국산 볶은 작두콩차 액상 스틱 15개입, 6개", "c": [["그룹상품번호", "51162495"], ["상품번호", "13554349215"], ["네이버쇼핑상품번호", "91098859582"]], "pr": 65800, "u": "https://smartstore.naver.com/vitavibe/products/13554349215", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "작두콩차", "k": 3, "n": "비타바이브 국산 볶은 작두콩차 액상 스틱 15개입, 3개", "c": [["그룹상품번호", "51162495"], ["상품번호", "13554345882"], ["네이버쇼핑상품번호", "91098856249"]], "pr": 34900, "u": "https://smartstore.naver.com/vitavibe/products/13554345882", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "혈당필름", "k": 5, "n": "비타바이브 스파이크 디펜스 식후 혈당케어 영양제 관리 필름 바나바잎 30매, 5개", "c": [["그룹상품번호", "50994905"], ["상품번호", "13531496692"], ["네이버쇼핑상품번호", "91076007045"]], "pr": 114800, "u": "https://smartstore.naver.com/vitavibe/products/13531496692", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "혈당필름", "k": 3, "n": "비타바이브 스파이크 디펜스 식후 혈당케어 영양제 관리 필름 바나바잎 30매, 3개", "c": [["그룹상품번호", "50994905"], ["상품번호", "13531491895"], ["네이버쇼핑상품번호", "91076002248"]], "pr": 72900, "u": "https://smartstore.naver.com/vitavibe/products/13531491895", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "작두콩차", "k": 1, "n": "비타바이브 국산 볶은 작두콩차 액상 스틱 15개입, 1개", "c": [["그룹상품번호", "51162495"], ["상품번호", "13486919537"], ["네이버쇼핑상품번호", "91031429889"]], "pr": 13700, "u": "https://smartstore.naver.com/vitavibe/products/13486919537", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "혈당필름", "k": 1, "n": "비타바이브 스파이크 디펜스 식후 혈당케어 영양제 관리 필름 바나바잎 30매, 1개", "c": [["그룹상품번호", "50994905"], ["상품번호", "13457669942"], ["네이버쇼핑상품번호", "91002180294"]], "pr": 27000, "u": "https://smartstore.naver.com/vitavibe/products/13457669942", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "유산균 선물세트", "k": 1, "n": "멜라토닌 유산균 비타바이브 프로바이오틱스 앳나인 선물세트", "c": [["그룹상품번호", "-"], ["상품번호", "13035285608"], ["네이버쇼핑상품번호", "90579796700"]], "pr": 57700, "u": "https://smartstore.naver.com/vitavibe/products/13035285608", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "유산균 (앳나인)", "k": 5, "n": "멜라토닌 유산균 비타바이브 프로바이오틱스 앳나인 30포, 5개", "c": [["그룹상품번호", "51875525"], ["상품번호", "12809932778"], ["네이버쇼핑상품번호", "90354443727"]], "pr": 148000, "u": "https://smartstore.naver.com/vitavibe/products/12809932778", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "유산균 (앳나인)", "k": 4, "n": "멜라토닌 유산균 비타바이브 프로바이오틱스 앳나인 30포, 4개", "c": [["그룹상품번호", "51875525"], ["상품번호", "12798419574"], ["네이버쇼핑상품번호", "90342930523"]], "pr": 100600, "u": "https://smartstore.naver.com/vitavibe/products/12798419574", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "컬리케일", "k": 12, "n": "비타바이브 유기농 컬리케일 곱슬 퀘르세틴 피토케미컬 설포라판 14포, 12개", "c": [["그룹상품번호", "50577296"], ["상품번호", "12598620256"], ["네이버쇼핑상품번호", "90143131112"]], "pr": 61200, "u": "https://smartstore.naver.com/vitavibe/products/12598620256", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "컬리케일", "k": 6, "n": "비타바이브 유기농 컬리케일 곱슬 퀘르세틴 피토케미컬 설포라판 14포, 6개", "c": [["그룹상품번호", "50577296"], ["상품번호", "12598614457"], ["네이버쇼핑상품번호", "90143125313"]], "pr": 35400, "u": "https://smartstore.naver.com/vitavibe/products/12598614457", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "컬리케일", "k": 3, "n": "비타바이브 유기농 컬리케일 곱슬 퀘르세틴 피토케미컬 설포라판 14포, 3개", "c": [["그룹상품번호", "50577296"], ["상품번호", "12598606210"], ["네이버쇼핑상품번호", "90143117066"]], "pr": 20700, "u": "https://smartstore.naver.com/vitavibe/products/12598606210", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "컬리케일", "k": 1, "n": "비타바이브 유기농 컬리케일 곱슬 퀘르세틴 피토케미컬 설포라판 14포, 1개", "c": [["그룹상품번호", "50577296"], ["상품번호", "12597049553"], ["네이버쇼핑상품번호", "90141560409"]], "pr": 8900, "u": "https://smartstore.naver.com/vitavibe/products/12597049553", "note": ""}, {"m": "ss_vv", "b": "vv", "p": "유산균 (앳나인)", "k": 3, "n": "멜라토닌 유산균 비타바이브 프로바이오틱스 앳나인 30포, 3개", "c": [["그룹상품번호", "51875525"], ["상품번호", "12423063604"], ["네이버쇼핑상품번호", "89967574329"]], "pr": 79900, "u": "https://smartstore.naver.com/vitavibe/products/12423063604", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "유산균 (앳나인)", "k": 2, "n": "멜라토닌 유산균 비타바이브 프로바이오틱스 앳나인 30포, 2개", "c": [["그룹상품번호", "51875525"], ["상품번호", "11974534012"], ["네이버쇼핑상품번호", "89519044700"]], "pr": 56200, "u": "https://smartstore.naver.com/vitavibe/products/11974534012", "note": "판매자할인 기간 있음"}, {"m": "ss_vv", "b": "vv", "p": "유산균 (앳나인)", "k": 1, "n": "멜라토닌 유산균 비타바이브 프로바이오틱스 앳나인 30포, 1개", "c": [["그룹상품번호", "51875525"], ["상품번호", "11962400598"], ["네이버쇼핑상품번호", "89506911286"]], "pr": 29600, "u": "https://smartstore.naver.com/vitavibe/products/11962400598", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 5, "n": "타임헬스 나이트 타임 컴플렉스 슬립칵테일 마그네슘 테아닌 아피제닌 90캡슐, 5개", "c": [["그룹상품번호", "60271970"], ["상품번호", "13942936287"], ["네이버쇼핑상품번호", "91487447823"]], "pr": 180810, "u": "https://smartstore.naver.com/brainessence/products/13942936287", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 4, "n": "타임헬스 나이트 타임 컴플렉스 슬립칵테일 마그네슘 테아닌 아피제닌 90캡슐, 4개", "c": [["그룹상품번호", "60271970"], ["상품번호", "13942926970"], ["네이버쇼핑상품번호", "91487438506"]], "pr": 149940, "u": "https://smartstore.naver.com/brainessence/products/13942926970", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 3, "n": "타임헬스 나이트 타임 컴플렉스 슬립칵테일 마그네슘 테아닌 아피제닌 90캡슐, 3개", "c": [["그룹상품번호", "60271970"], ["상품번호", "13942926128"], ["네이버쇼핑상품번호", "91487437664"]], "pr": 119070, "u": "https://smartstore.naver.com/brainessence/products/13942926128", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 2, "n": "타임헬스 나이트 타임 컴플렉스 슬립칵테일 마그네슘 테아닌 아피제닌 90캡슐, 2개", "c": [["그룹상품번호", "60271970"], ["상품번호", "13942925622"], ["네이버쇼핑상품번호", "91487437158"]], "pr": 83790, "u": "https://smartstore.naver.com/brainessence/products/13942925622", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "be", "p": "나이트 타임 콤플렉스", "k": 1, "n": "타임헬스 나이트 타임 컴플렉스 슬립칵테일 마그네슘 테아닌 아피제닌 90캡슐, 1개", "c": [["그룹상품번호", "60271970"], ["상품번호", "13942922217"], ["네이버쇼핑상품번호", "91487433753"]], "pr": 44100, "u": "https://smartstore.naver.com/brainessence/products/13942922217", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "vv", "p": "작두콩차", "k": 4, "n": "비타바이브 작두콩차 액상 스틱 국산 저온 덖음 볶은작두콩 15개입, 4박스", "c": [["그룹상품번호", "-"], ["상품번호", "13641181057"], ["네이버쇼핑상품번호", "91185691766"]], "pr": 46600, "u": "https://smartstore.naver.com/brainessence/products/13641181057", "note": ""}, {"m": "ss_be", "b": "vv", "p": "작두콩차", "k": 2, "n": "비타바이브 작두콩차 액상 스틱 국산 저온 덖음 볶은작두콩 15개입, 2박스", "c": [["그룹상품번호", "-"], ["상품번호", "13641153757"], ["네이버쇼핑상품번호", "91185664466"]], "pr": 23300, "u": "https://smartstore.naver.com/brainessence/products/13641153757", "note": ""}, {"m": "ss_be", "b": "vv", "p": "혈당필름", "k": 7, "n": "비타바이브 스파이크 디펜스 혈당케어 필름 영양제 바나바잎추출물 혈당관리 30매, 7개", "c": [["그룹상품번호", "51065982"], ["상품번호", "13586603159"], ["네이버쇼핑상품번호", "91131113571"]], "pr": 151200, "u": "https://smartstore.naver.com/brainessence/products/13586603159", "note": ""}, {"m": "ss_be", "b": "vv", "p": "혈당필름", "k": 5, "n": "비타바이브 스파이크 디펜스 혈당케어 필름 영양제 바나바잎추출물 혈당관리 30매, 5개", "c": [["그룹상품번호", "51065982"], ["상품번호", "13586598977"], ["네이버쇼핑상품번호", "91131109389"]], "pr": 114800, "u": "https://smartstore.naver.com/brainessence/products/13586598977", "note": ""}, {"m": "ss_be", "b": "vv", "p": "혈당필름", "k": 3, "n": "비타바이브 스파이크 디펜스 혈당케어 필름 영양제 바나바잎추출물 혈당관리 30매, 3개", "c": [["그룹상품번호", "51065982"], ["상품번호", "13586593409"], ["네이버쇼핑상품번호", "91131103821"]], "pr": 72900, "u": "https://smartstore.naver.com/brainessence/products/13586593409", "note": ""}, {"m": "ss_be", "b": "vv", "p": "혈당필름", "k": 1, "n": "비타바이브 스파이크 디펜스 혈당케어 필름 영양제 바나바잎추출물 혈당관리 30매, 1개", "c": [["그룹상품번호", "51065982"], ["상품번호", "13548250253"], ["네이버쇼핑상품번호", "91092760606"]], "pr": 27000, "u": "https://smartstore.naver.com/brainessence/products/13548250253", "note": ""}, {"m": "ss_be", "b": "be", "p": "블랙 마카 120캡슐", "k": 4, "n": "타임헬스 오가닉 블랙마카 2600mg 120캡슐 4개 4:1 농축추출물 650mg", "c": [["그룹상품번호", "-"], ["상품번호", "13347353425"], ["네이버쇼핑상품번호", "90891863757"]], "pr": 100300, "u": "https://smartstore.naver.com/brainessence/products/13347353425", "note": ""}, {"m": "ss_be", "b": "be", "p": "블랙 마카 120캡슐", "k": 3, "n": "타임헬스 오가닉 블랙마카 2600mg 120캡슐 3개 4:1 농축추출물 650mg", "c": [["그룹상품번호", "-"], ["상품번호", "13347349537"], ["네이버쇼핑상품번호", "90891859869"]], "pr": 79700, "u": "https://smartstore.naver.com/brainessence/products/13347349537", "note": ""}, {"m": "ss_be", "b": "be", "p": "블랙 마카 120캡슐", "k": 2, "n": "타임헬스 오가닉 블랙마카 2600mg 120캡슐 2개 4:1 농축추출물 650mg", "c": [["그룹상품번호", "-"], ["상품번호", "13347344092"], ["네이버쇼핑상품번호", "90891854424"]], "pr": 56100, "u": "https://smartstore.naver.com/brainessence/products/13347344092", "note": ""}, {"m": "ss_be", "b": "be", "p": "블랙 마카 120캡슐", "k": 1, "n": "타임헬스 오가닉 블랙마카 2600mg 120캡슐 1개 4:1 농축추출물 650mg", "c": [["그룹상품번호", "-"], ["상품번호", "13347276646"], ["네이버쇼핑상품번호", "90891786978"]], "pr": 29500, "u": "https://smartstore.naver.com/brainessence/products/13347276646", "note": ""}, {"m": "ss_be", "b": "be", "p": "마그테인 프로 90캡슐", "k": 3, "n": "마그슈틱스 마그테인 트레온산 마그네슘 프로 2200mg 비타민 C D3 90캡슐, 3개", "c": [["그룹상품번호", "60626829"], ["상품번호", "13244251718"], ["네이버쇼핑상품번호", "90788762050"]], "pr": 175950, "u": "https://smartstore.naver.com/brainessence/products/13244251718", "note": ""}, {"m": "ss_be", "b": "be", "p": "알파GPC 2개월", "k": 4, "n": "타임헬스 알파GPC 콜린알포세레이트 고순도 파우더 2개월분 40g, 4개", "c": [["그룹상품번호", "58836523"], ["상품번호", "13244185185"], ["네이버쇼핑상품번호", "90788695517"]], "pr": 163200, "u": "https://smartstore.naver.com/brainessence/products/13244185185", "note": ""}, {"m": "ss_be", "b": "be", "p": "알파GPC 2개월", "k": 3, "n": "타임헬스 알파GPC 콜린알포세레이트 고순도 파우더 2개월분 40g, 3개", "c": [["그룹상품번호", "58836523"], ["상품번호", "13244182961"], ["네이버쇼핑상품번호", "90788693293"]], "pr": 129600, "u": "https://smartstore.naver.com/brainessence/products/13244182961", "note": ""}, {"m": "ss_be", "b": "be", "p": "테아닌 2개월", "k": 4, "n": "타임헬스 테아닌 녹차잎 추출물 2개월분 120캡슐, 4개", "c": [["그룹상품번호", "58836679"], ["상품번호", "13244140979"], ["네이버쇼핑상품번호", "90788651311"]], "pr": 129200, "u": "https://smartstore.naver.com/brainessence/products/13244140979", "note": ""}, {"m": "ss_be", "b": "be", "p": "테아닌 2개월", "k": 3, "n": "타임헬스 테아닌 녹차잎 추출물 2개월분 120캡슐, 3개", "c": [["그룹상품번호", "58836679"], ["상품번호", "13244138119"], ["네이버쇼핑상품번호", "90788648451"]], "pr": 102600, "u": "https://smartstore.naver.com/brainessence/products/13244138119", "note": ""}, {"m": "ss_be", "b": "be", "p": "테아닌 2개월", "k": 2, "n": "타임헬스 테아닌 녹차잎 추출물 2개월분 120캡슐, 2개", "c": [["그룹상품번호", "58836679"], ["상품번호", "13244134560"], ["네이버쇼핑상품번호", "90788644892"]], "pr": 72200, "u": "https://smartstore.naver.com/brainessence/products/13244134560", "note": ""}, {"m": "ss_be", "b": "be", "p": "포스파티딜세린", "k": 4, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐, 4개", "c": [["그룹상품번호", "60061431"], ["상품번호", "13244093674"], ["네이버쇼핑상품번호", "90788604006"]], "pr": 121600, "u": "https://smartstore.naver.com/brainessence/products/13244093674", "note": ""}, {"m": "ss_be", "b": "be", "p": "포스파티딜세린", "k": 3, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐, 3개", "c": [["그룹상품번호", "60061431"], ["상품번호", "13244091438"], ["네이버쇼핑상품번호", "90788601770"]], "pr": 96900, "u": "https://smartstore.naver.com/brainessence/products/13244091438", "note": ""}, {"m": "ss_be", "b": "be", "p": "포스파티딜세린", "k": 2, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐, 2개", "c": [["그룹상품번호", "60061431"], ["상품번호", "13244088776"], ["네이버쇼핑상품번호", "90788599108"]], "pr": 68400, "u": "https://smartstore.naver.com/brainessence/products/13244088776", "note": ""}, {"m": "ss_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 4, "n": "마그슈틱스 마그테인 트레온산 마그네슘 2000mg 비타민 C D3 120캡슐, 4개", "c": [["그룹상품번호", "60626531"], ["상품번호", "13089345632"], ["네이버쇼핑상품번호", "90633856724"]], "pr": 205200, "u": "https://smartstore.naver.com/brainessence/products/13089345632", "note": ""}, {"m": "ss_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 3, "n": "마그슈틱스 마그테인 트레온산 마그네슘 2000mg 비타민 C D3 120캡슐, 3개", "c": [["그룹상품번호", "60626531"], ["상품번호", "13089339638"], ["네이버쇼핑상품번호", "90633850730"]], "pr": 162450, "u": "https://smartstore.naver.com/brainessence/products/13089339638", "note": ""}, {"m": "ss_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 2, "n": "마그슈틱스 마그테인 트레온산 마그네슘 2000mg 비타민 C D3 120캡슐, 2개", "c": [["그룹상품번호", "60626531"], ["상품번호", "13089337423"], ["네이버쇼핑상품번호", "90633848516"]], "pr": 114000, "u": "https://smartstore.naver.com/brainessence/products/13089337423", "note": ""}, {"m": "ss_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 1, "n": "마그슈틱스 마그테인 트레온산 마그네슘 2000mg 비타민 C D3 120캡슐, 1개", "c": [["그룹상품번호", "60626531"], ["상품번호", "13089321058"], ["네이버쇼핑상품번호", "90633832150"]], "pr": 57000, "u": "https://smartstore.naver.com/brainessence/products/13089321058", "note": ""}, {"m": "ss_be", "b": "be", "p": "마비 에너지 스트립", "k": 6, "n": "마비 에너지 스트립 카페인 필름 30매 6개월분 수험생 공부 몰입", "c": [["그룹상품번호", "-"], ["상품번호", "13021900365"], ["네이버쇼핑상품번호", "90566411457"]], "pr": 187200, "u": "https://smartstore.naver.com/brainessence/products/13021900365", "note": ""}, {"m": "ss_be", "b": "be", "p": "마비 에너지 스트립", "k": 5, "n": "마비 에너지 스트립 카페인 필름 30매 5개월분 수험생 공부 몰입", "c": [["그룹상품번호", "-"], ["상품번호", "13021898548"], ["네이버쇼핑상품번호", "90566409640"]], "pr": 156000, "u": "https://smartstore.naver.com/brainessence/products/13021898548", "note": ""}, {"m": "ss_be", "b": "be", "p": "마비 에너지 스트립", "k": 4, "n": "마비 에너지 스트립 카페인 필름 30매 4개월분 수험생 공부 몰입", "c": [["그룹상품번호", "-"], ["상품번호", "13021896474"], ["네이버쇼핑상품번호", "90566407566"]], "pr": 132600, "u": "https://smartstore.naver.com/brainessence/products/13021896474", "note": ""}, {"m": "ss_be", "b": "be", "p": "마비 에너지 스트립", "k": 3, "n": "마비 에너지 스트립 카페인 필름 30매 3개월분 수험생 공부 몰입", "c": [["그룹상품번호", "-"], ["상품번호", "13021889924"], ["네이버쇼핑상품번호", "90566401016"]], "pr": 105300, "u": "https://smartstore.naver.com/brainessence/products/13021889924", "note": ""}, {"m": "ss_be", "b": "be", "p": "마비 에너지 스트립", "k": 2, "n": "마비 에너지 스트립 카페인 필름 30매 2개월분 수험생 공부 몰입", "c": [["그룹상품번호", "-"], ["상품번호", "13021885417"], ["네이버쇼핑상품번호", "90566396509"]], "pr": 74100, "u": "https://smartstore.naver.com/brainessence/products/13021885417", "note": ""}, {"m": "ss_be", "b": "be", "p": "마비 에너지 스트립", "k": 1, "n": "마비 에너지 스트립 카페인 필름 30매 수험생 공부 몰입", "c": [["그룹상품번호", "-"], ["상품번호", "12979074317"], ["네이버쇼핑상품번호", "90523585327"]], "pr": 39000, "u": "https://smartstore.naver.com/brainessence/products/12979074317", "note": ""}, {"m": "ss_be", "b": "vv", "p": "유산균 (앳나인)", "k": 4, "n": "비타바이브 식물성 멜라토닌 유산균 프로바이오틱스 앳나인 30포, 4개", "c": [["그룹상품번호", "51875819"], ["상품번호", "12825327722"], ["네이버쇼핑상품번호", "90369838671"]], "pr": 100600, "u": "https://smartstore.naver.com/brainessence/products/12825327722", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "vv", "p": "컬리케일", "k": 12, "n": "비타바이브 프리미엄 유기농 컬리케일 12박스 100% 폴란드산 분말 곱슬케일", "c": [["그룹상품번호", "-"], ["상품번호", "12766682034"], ["네이버쇼핑상품번호", "90311192983"]], "pr": 61200, "u": "https://smartstore.naver.com/brainessence/products/12766682034", "note": ""}, {"m": "ss_be", "b": "vv", "p": "컬리케일", "k": 6, "n": "비타바이브 프리미엄 유기농 컬리케일 6박스 100% 폴란드산 분말 곱슬케일", "c": [["그룹상품번호", "-"], ["상품번호", "12766680390"], ["네이버쇼핑상품번호", "90311191339"]], "pr": 35400, "u": "https://smartstore.naver.com/brainessence/products/12766680390", "note": ""}, {"m": "ss_be", "b": "vv", "p": "컬리케일", "k": 3, "n": "비타바이브 프리미엄 유기농 컬리케일 3박스 100% 폴란드산 분말 곱슬케일", "c": [["그룹상품번호", "-"], ["상품번호", "12766677290"], ["네이버쇼핑상품번호", "90311188239"]], "pr": 20700, "u": "https://smartstore.naver.com/brainessence/products/12766677290", "note": ""}, {"m": "ss_be", "b": "vv", "p": "컬리케일", "k": 1, "n": "비타바이브 프리미엄 유기농 컬리케일 100% 폴란드산 분말 곱슬케일", "c": [["그룹상품번호", "-"], ["상품번호", "12766671084"], ["네이버쇼핑상품번호", "90311182033"]], "pr": 8900, "u": "https://smartstore.naver.com/brainessence/products/12766671084", "note": ""}, {"m": "ss_be", "b": "be", "p": "비건 오메가3 2개월", "k": 4, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 120캡슐, 4개", "c": [["그룹상품번호", "58836586"], ["상품번호", "12712598035"], ["네이버쇼핑상품번호", "90257108959"]], "pr": 166600, "u": "https://smartstore.naver.com/brainessence/products/12712598035", "note": ""}, {"m": "ss_be", "b": "be", "p": "비건 오메가3 2개월", "k": 3, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 120캡슐, 3개", "c": [["그룹상품번호", "58836586"], ["상품번호", "12712595177"], ["네이버쇼핑상품번호", "90257106101"]], "pr": 132300, "u": "https://smartstore.naver.com/brainessence/products/12712595177", "note": ""}, {"m": "ss_be", "b": "be", "p": "비건 오메가3 2개월", "k": 2, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 120캡슐, 2개", "c": [["그룹상품번호", "58836586"], ["상품번호", "12712587323"], ["네이버쇼핑상품번호", "90257098247"]], "pr": 93100, "u": "https://smartstore.naver.com/brainessence/products/12712587323", "note": ""}, {"m": "ss_be", "b": "be", "p": "비건 오메가3 2개월", "k": 1, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 120캡슐, 1개", "c": [["그룹상품번호", "58836586"], ["상품번호", "12598685373"], ["네이버쇼핑상품번호", "90143196229"]], "pr": 49000, "u": "https://smartstore.naver.com/brainessence/products/12598685373", "note": ""}, {"m": "ss_be", "b": "vv", "p": "유산균 (앳나인)", "k": 3, "n": "비타바이브 식물성 멜라토닌 유산균 프로바이오틱스 앳나인 30포, 3개", "c": [["그룹상품번호", "51875819"], ["상품번호", "12580280633"], ["네이버쇼핑상품번호", "90124791489"]], "pr": 79900, "u": "https://smartstore.naver.com/brainessence/products/12580280633", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "be", "p": "마그테인 프로 90캡슐", "k": 2, "n": "마그슈틱스 마그테인 트레온산 마그네슘 프로 2200mg 비타민 C D3 90캡슐, 2개", "c": [["그룹상품번호", "60626829"], ["상품번호", "12381431104"], ["네이버쇼핑상품번호", "89925941821"]], "pr": 124200, "u": "https://smartstore.naver.com/brainessence/products/12381431104", "note": ""}, {"m": "ss_be", "b": "vv", "p": "유산균 (앳나인)", "k": 2, "n": "비타바이브 식물성 멜라토닌 유산균 프로바이오틱스 앳나인 30포, 2개", "c": [["그룹상품번호", "51875819"], ["상품번호", "11975226612"], ["네이버쇼핑상품번호", "89519737300"]], "pr": 56200, "u": "https://smartstore.naver.com/brainessence/products/11975226612", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "vv", "p": "유산균 (앳나인)", "k": 1, "n": "비타바이브 식물성 멜라토닌 유산균 프로바이오틱스 앳나인 30포, 1개", "c": [["그룹상품번호", "51875819"], ["상품번호", "11975220863"], ["네이버쇼핑상품번호", "89519731551"]], "pr": 29600, "u": "https://smartstore.naver.com/brainessence/products/11975220863", "note": "판매자할인 기간 있음"}, {"m": "ss_be", "b": "be", "p": "루테인 4개월", "k": 2, "n": "타임헬스 루테인 120캡슐 8개월분 지아잔틴 메소지아잔틴", "c": [["그룹상품번호", "-"], ["상품번호", "11692567183"], ["네이버쇼핑상품번호", "89237077650"]], "pr": 93100, "u": "https://smartstore.naver.com/brainessence/products/11692567183", "note": ""}, {"m": "ss_be", "b": "be", "p": "루테인 4개월", "k": 1, "n": "타임헬스 루테인 120캡슐 4개월분 지아잔틴 메소지아잔틴", "c": [["그룹상품번호", "-"], ["상품번호", "11692518583"], ["네이버쇼핑상품번호", "89237029050"]], "pr": 49000, "u": "https://smartstore.naver.com/brainessence/products/11692518583", "note": ""}, {"m": "ss_be", "b": "be", "p": "트레온산 마그네슘", "k": 5, "n": "타임헬스 트레온산 마그네슘 2100mg 마그테인 영국산 120캡슐, 5개", "c": [["그룹상품번호", "52991870"], ["상품번호", "11574454302"], ["네이버쇼핑상품번호", "89118964708"]], "pr": 211500, "u": "https://smartstore.naver.com/brainessence/products/11574454302", "note": ""}, {"m": "ss_be", "b": "be", "p": "트레온산 마그네슘", "k": 4, "n": "타임헬스 트레온산 마그네슘 2100mg 마그테인 영국산 120캡슐, 4개", "c": [["그룹상품번호", "52991870"], ["상품번호", "11574445041"], ["네이버쇼핑상품번호", "89118955447"]], "pr": 169200, "u": "https://smartstore.naver.com/brainessence/products/11574445041", "note": ""}, {"m": "ss_be", "b": "be", "p": "트레온산 마그네슘", "k": 3, "n": "타임헬스 트레온산 마그네슘 2100mg 마그테인 영국산 120캡슐, 3개", "c": [["그룹상품번호", "52991870"], ["상품번호", "11574440698"], ["네이버쇼핑상품번호", "89118951104"]], "pr": 133950, "u": "https://smartstore.naver.com/brainessence/products/11574440698", "note": ""}, {"m": "ss_be", "b": "be", "p": "베르베린", "k": 4, "n": "타임헬스 파이토좀 베르베린 1000mg 영국산 베르베비스 파이토솜 60캡슐, 4개", "c": [["그룹상품번호", "50585131"], ["상품번호", "11572878453"], ["네이버쇼핑상품번호", "89117388859"]], "pr": 159800, "u": "https://smartstore.naver.com/brainessence/products/11572878453", "note": ""}, {"m": "ss_be", "b": "be", "p": "베르베린", "k": 3, "n": "타임헬스 파이토좀 베르베린 1000mg 영국산 베르베비스 파이토솜 60캡슐, 3개", "c": [["그룹상품번호", "50585131"], ["상품번호", "11572873088"], ["네이버쇼핑상품번호", "89117383494"]], "pr": 126900, "u": "https://smartstore.naver.com/brainessence/products/11572873088", "note": ""}, {"m": "ss_be", "b": "be", "p": "베르베린", "k": 2, "n": "타임헬스 파이토좀 베르베린 1000mg 영국산 베르베비스 파이토솜 60캡슐, 2개", "c": [["그룹상품번호", "50585131"], ["상품번호", "11441359018"], ["네이버쇼핑상품번호", "88985869383"]], "pr": 89300, "u": "https://smartstore.naver.com/brainessence/products/11441359018", "note": ""}, {"m": "ss_be", "b": "be", "p": "베르베린", "k": 1, "n": "타임헬스 파이토좀 베르베린 1000mg 영국산 베르베비스 파이토솜 60캡슐, 1개", "c": [["그룹상품번호", "50585131"], ["상품번호", "11236578510"], ["네이버쇼핑상품번호", "88781088841"]], "pr": 47000, "u": "https://smartstore.naver.com/brainessence/products/11236578510", "note": ""}, {"m": "ss_be", "b": "be", "p": "마그테인 프로 90캡슐", "k": 1, "n": "마그슈틱스 마그테인 트레온산 마그네슘 프로 2200mg 비타민 C D3 90캡슐, 1개", "c": [["그룹상품번호", "60626829"], ["상품번호", "10244121730"], ["네이버쇼핑상품번호", "87788625363"]], "pr": 69000, "u": "https://smartstore.naver.com/brainessence/products/10244121730", "note": ""}, {"m": "ss_be", "b": "be", "p": "테아닌 2개월", "k": 1, "n": "타임헬스 테아닌 녹차잎 추출물 2개월분 120캡슐, 1개", "c": [["그룹상품번호", "58836679"], ["상품번호", "9713080891"], ["네이버쇼핑상품번호", "87257583161"]], "pr": 38000, "u": "https://smartstore.naver.com/brainessence/products/9713080891", "note": ""}, {"m": "ss_be", "b": "be", "p": "아피제닌 4개월", "k": 1, "n": "타임헬스 아피제닌 120캡슐 4개월분", "c": [["그룹상품번호", "-"], ["상품번호", "9646080868"], ["네이버쇼핑상품번호", "87190583138"]], "pr": 38000, "u": "https://smartstore.naver.com/brainessence/products/9646080868", "note": ""}, {"m": "ss_be", "b": "be", "p": "알파GPC 2개월", "k": 2, "n": "타임헬스 알파GPC 콜린알포세레이트 고순도 파우더 2개월분 40g, 2개", "c": [["그룹상품번호", "58836523"], ["상품번호", "9581097285"], ["네이버쇼핑상품번호", "87125599555"]], "pr": 91200, "u": "https://smartstore.naver.com/brainessence/products/9581097285", "note": ""}, {"m": "ss_be", "b": "be", "p": "알파GPC 2개월", "k": 1, "n": "타임헬스 알파GPC 콜린알포세레이트 고순도 파우더 2개월분 40g, 1개", "c": [["그룹상품번호", "58836523"], ["상품번호", "9581083380"], ["네이버쇼핑상품번호", "87125585650"]], "pr": 48000, "u": "https://smartstore.naver.com/brainessence/products/9581083380", "note": ""}, {"m": "ss_be", "b": "be", "p": "아슈와간다", "k": 1, "n": "타임헬스 아슈와간다 아쉬아간다 아쉬와간다 ASHWAGANDHA 위타놀라이드 10%", "c": [["그룹상품번호", "-"], ["상품번호", "9385293205"], ["네이버쇼핑상품번호", "86929793529"]], "pr": 28000, "u": "https://smartstore.naver.com/brainessence/products/9385293205", "note": ""}, {"m": "ss_be", "b": "be", "p": "포스파티딜세린", "k": 1, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐, 1개", "c": [["그룹상품번호", "60061431"], ["상품번호", "9364354546"], ["네이버쇼핑상품번호", "86908854869"]], "pr": 38000, "u": "https://smartstore.naver.com/brainessence/products/9364354546", "note": ""}, {"m": "ss_be", "b": "be", "p": "트레온산 마그네슘", "k": 2, "n": "타임헬스 트레온산 마그네슘 2100mg 마그테인 영국산 120캡슐, 2개", "c": [["그룹상품번호", "52991870"], ["상품번호", "9239257770"], ["네이버쇼핑상품번호", "86783758093"]], "pr": 94000, "u": "https://smartstore.naver.com/brainessence/products/9239257770", "note": ""}, {"m": "ss_be", "b": "be", "p": "트레온산 마그네슘", "k": 1, "n": "타임헬스 트레온산 마그네슘 2100mg 마그테인 영국산 120캡슐, 1개", "c": [["그룹상품번호", "52991870"], ["상품번호", "9177165195"], ["네이버쇼핑상품번호", "86721665518"]], "pr": 47000, "u": "https://smartstore.naver.com/brainessence/products/9177165195", "note": ""}, {"m": "ss_be", "b": "be", "p": null, "k": 1, "n": "타임헬스 머쉬룸 콤플렉스6 2개월분", "c": [["그룹상품번호", "-"], ["상품번호", "9102815979"], ["네이버쇼핑상품번호", "86647316302"]], "pr": 44000, "u": "https://smartstore.naver.com/brainessence/products/9102815979", "note": "기준가표에 없는 상품"}, {"m": "cp_vv", "b": "vv", "p": "혈당필름", "k": 1, "n": "혈당필름 1개", "c": [["노출상품ID", "9579695413"], ["옵션ID", "95323540401"]], "pr": 27000, "u": "https://www.coupang.com/vp/products/9579695413?vendorItemId=95323540401", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "혈당필름", "k": 2, "n": "혈당필름 2개", "c": [["노출상품ID", "9579695413"], ["옵션ID", "96040870092"]], "pr": 45700, "u": "https://www.coupang.com/vp/products/9579695413?vendorItemId=96040870092", "note": "판매자할인 기간 있음 (와우할인)"}, {"m": "cp_vv", "b": "vv", "p": "혈당필름", "k": 3, "n": "혈당필름 3개", "c": [["노출상품ID", "9579695413"], ["옵션ID", "95561402678"]], "pr": 72900, "u": "https://www.coupang.com/vp/products/9579695413?vendorItemId=95561402678", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "혈당필름", "k": 5, "n": "혈당필름 5개", "c": [["노출상품ID", "9579695413"], ["옵션ID", "95561402677"]], "pr": 114800, "u": "https://www.coupang.com/vp/products/9579695413?vendorItemId=95561402677", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "작두콩차", "k": 1, "n": "작두콩차 1개", "c": [["노출상품ID", "9533880904"], ["옵션ID", "95384654589"]], "pr": 13700, "u": "https://www.coupang.com/vp/products/9533880904?vendorItemId=95384654589", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "작두콩차", "k": 3, "n": "작두콩차 3개", "c": [["노출상품ID", "9533880904"], ["옵션ID", "95462730975"]], "pr": 32810, "u": "https://www.coupang.com/vp/products/9533880904?vendorItemId=95462730975", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "작두콩차", "k": 6, "n": "작두콩차 6개", "c": [["노출상품ID", "9533880904"], ["옵션ID", "95462730977"]], "pr": 65570, "u": "https://www.coupang.com/vp/products/9533880904?vendorItemId=95462730977", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "자몽허니블랙티", "k": 1, "n": "자몽허니블랙티 1개", "c": [["노출상품ID", "9828148386"], ["옵션ID", "96346770829"]], "pr": 13700, "u": "https://www.coupang.com/vp/products/9828148386?vendorItemId=96346770829", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "자몽허니블랙티", "k": 3, "n": "자몽허니블랙티 3개", "c": [["노출상품ID", "9828148386"], ["옵션ID", "96383447188"]], "pr": 36600, "u": "https://www.coupang.com/vp/products/9828148386?vendorItemId=96383447188", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "자몽허니블랙티", "k": 5, "n": "자몽허니블랙티 5개", "c": [["노출상품ID", "9828148386"], ["옵션ID", "96383447187"]], "pr": 59600, "u": "https://www.coupang.com/vp/products/9828148386?vendorItemId=96383447187", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "컬리케일", "k": 1, "n": "컬리케일 1개", "c": [["노출상품ID", "9154714860"], ["옵션ID", "93929264235"]], "pr": 8900, "u": "https://www.coupang.com/vp/products/9154714860?vendorItemId=93929264235", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "컬리케일", "k": 2, "n": "컬리케일 2개", "c": [["노출상품ID", "9154714860"], ["옵션ID", "93929264241"]], "pr": 17800, "u": "https://www.coupang.com/vp/products/9154714860?vendorItemId=93929264241", "note": "컬리케일 17,800원 옵션은 2개로 추정"}, {"m": "cp_vv", "b": "vv", "p": "컬리케일", "k": 3, "n": "컬리케일 3개", "c": [["노출상품ID", "9154714860"], ["옵션ID", "93929264242"]], "pr": 20700, "u": "https://www.coupang.com/vp/products/9154714860?vendorItemId=93929264242", "note": ""}, {"m": "cp_vv", "b": "vv", "p": "컬리케일", "k": 6, "n": "컬리케일 6개", "c": [["노출상품ID", "9154714860"], ["옵션ID", "93989389981"]], "pr": 35400, "u": "https://www.coupang.com/vp/products/9154714860?vendorItemId=93989389981", "note": ""}, {"m": "cp_be", "b": "be", "p": "비건 오메가3 2개월", "k": 1, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 1개", "c": [["노출상품ID", "9816517837"], ["옵션ID", "96310951888"], ["등록상품ID", "16450435314"]], "pr": 49000, "u": "https://www.coupang.com/vp/products/9816517837?vendorItemId=96310951888", "note": ""}, {"m": "cp_be", "b": "be", "p": "비건 오메가3 2개월", "k": 2, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 2개", "c": [["노출상품ID", "9816517837"], ["옵션ID", "96310951890"], ["등록상품ID", "16450435314"]], "pr": 93100, "u": "https://www.coupang.com/vp/products/9816517837?vendorItemId=96310951890", "note": ""}, {"m": "cp_be", "b": "be", "p": "비건 오메가3 2개월", "k": 3, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 3개", "c": [["노출상품ID", "9816517837"], ["옵션ID", "96310951889"], ["등록상품ID", "16450435314"]], "pr": 132300, "u": "https://www.coupang.com/vp/products/9816517837?vendorItemId=96310951889", "note": ""}, {"m": "cp_be", "b": "be", "p": "비건 오메가3 2개월", "k": 4, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 4개", "c": [["노출상품ID", "9816517837"], ["옵션ID", "96310951891"], ["등록상품ID", "16450435314"]], "pr": 166600, "u": "https://www.coupang.com/vp/products/9816517837?vendorItemId=96310951891", "note": ""}, {"m": "cp_be", "b": "be", "p": "루테인 4개월", "k": 1, "n": "타임헬스 루테인 120캡슐 4개월분 지아잔틴 메소지아잔틴 1개", "c": [["노출상품ID", "9792732695"], ["옵션ID", "96234849005"], ["등록상품ID", "16427942765"]], "pr": 49000, "u": "https://www.coupang.com/vp/products/9792732695?vendorItemId=96234849005", "note": ""}, {"m": "cp_be", "b": "be", "p": "루테인 4개월", "k": 2, "n": "타임헬스 루테인 120캡슐 4개월분 지아잔틴 메소지아잔틴 2개", "c": [["노출상품ID", "9792732695"], ["옵션ID", "96234849004"], ["등록상품ID", "16427942765"]], "pr": 93100, "u": "https://www.coupang.com/vp/products/9792732695?vendorItemId=96234849004", "note": ""}, {"m": "cp_be", "b": "vv", "p": "혈당필름", "k": 1, "n": "비타바이브 스파이크 디펜스 혈당케어 필름 영양제 바나바잎추출물 혈당관리 혈당필름 1개", "c": [["노출상품ID", "9579695413"], ["옵션ID", "95577375497"], ["등록상품ID", "16228256859"]], "pr": null, "u": "https://www.coupang.com/vp/products/9579695413?vendorItemId=95577375497", "note": "바이크앤코 계정에 등록된 비타바이브 옵션 · 가격 미확인"}, {"m": "cp_be", "b": "be", "p": "블랙 마카 120캡슐", "k": 1, "n": "타임헬스 오가닉 블랙마카 2600mg 4:1 농축추출물 650mg 1개", "c": [["노출상품ID", "9474562209"], ["옵션ID", "95155877756"], ["등록상품ID", "16134208538"]], "pr": 29500, "u": "https://www.coupang.com/vp/products/9474562209?vendorItemId=95155877756", "note": ""}, {"m": "cp_be", "b": "be", "p": "블랙 마카 120캡슐", "k": 2, "n": "타임헬스 오가닉 블랙마카 2600mg 4:1 농축추출물 650mg 2개", "c": [["노출상품ID", "9474562209"], ["옵션ID", "95155877753"], ["등록상품ID", "16134208538"]], "pr": 56100, "u": "https://www.coupang.com/vp/products/9474562209?vendorItemId=95155877753", "note": ""}, {"m": "cp_be", "b": "be", "p": "블랙 마카 120캡슐", "k": 3, "n": "타임헬스 오가닉 블랙마카 2600mg 4:1 농축추출물 650mg 3개", "c": [["노출상품ID", "9474562209"], ["옵션ID", "95155877755"], ["등록상품ID", "16134208538"]], "pr": 79700, "u": "https://www.coupang.com/vp/products/9474562209?vendorItemId=95155877755", "note": ""}, {"m": "cp_be", "b": "be", "p": "블랙 마카 120캡슐", "k": 4, "n": "타임헬스 오가닉 블랙마카 2600mg 4:1 농축추출물 650mg 4개", "c": [["노출상품ID", "9474562209"], ["옵션ID", "95157564746"], ["등록상품ID", "16134208538"]], "pr": 100300, "u": "https://www.coupang.com/vp/products/9474562209?vendorItemId=95157564746", "note": ""}, {"m": "cp_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 1, "n": "마그슈틱스 마그테인 트레온산 마그네슘 2000mg 120캡슐 비타민 C D3 1개", "c": [["노출상품ID", "8287239678"], ["옵션ID", "94757891802"], ["등록상품ID", "16034187865"]], "pr": null, "u": "https://www.coupang.com/vp/products/8287239678?vendorItemId=94757891802", "note": "상품 페이지에 다른 판매자(뉴트리하우스)가 보여 가격 미확인"}, {"m": "cp_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 2, "n": "마그슈틱스 마그테인 트레온산 마그네슘 2000mg 120캡슐 비타민 C D3 2개", "c": [["노출상품ID", "8287239678"], ["옵션ID", "94757891805"], ["등록상품ID", "16034187865"]], "pr": null, "u": "https://www.coupang.com/vp/products/8287239678?vendorItemId=94757891805", "note": "상품 페이지에 다른 판매자(뉴트리하우스)가 보여 가격 미확인"}, {"m": "cp_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 3, "n": "마그슈틱스 마그테인 트레온산 마그네슘 2000mg 120캡슐 비타민 C D3 3개", "c": [["노출상품ID", "8287239678"], ["옵션ID", "94757891803"], ["등록상품ID", "16034187865"]], "pr": null, "u": "https://www.coupang.com/vp/products/8287239678?vendorItemId=94757891803", "note": "상품 페이지에 다른 판매자(뉴트리하우스)가 보여 가격 미확인"}, {"m": "cp_be", "b": "be", "p": "마그테인 일반 120캡슐", "k": 4, "n": "마그슈틱스 마그테인 트레온산 마그네슘 2000mg 120캡슐 비타민 C D3 4개", "c": [["노출상품ID", "8287239678"], ["옵션ID", "94757891801"], ["등록상품ID", "16034187865"]], "pr": null, "u": "https://www.coupang.com/vp/products/8287239678?vendorItemId=94757891801", "note": "상품 페이지에 다른 판매자(뉴트리하우스)가 보여 가격 미확인"}, {"m": "cp_be", "b": "be", "p": "마비 에너지 스트립", "k": 1, "n": "마비 에너지 스트립 카페인 필름 30매 수험생 공부 몰입 1개", "c": [["노출상품ID", "9334541257"], ["옵션ID", "94640587008"], ["등록상품ID", "16004445039"]], "pr": null, "u": "https://www.coupang.com/vp/products/9334541257?vendorItemId=94640587008", "note": "가격 미확인"}, {"m": "cp_be", "b": "be", "p": "마비 에너지 스트립", "k": 2, "n": "마비 에너지 스트립 카페인 필름 30매 수험생 공부 몰입 2개", "c": [["노출상품ID", "9334541257"], ["옵션ID", "94640587004"], ["등록상품ID", "16004445039"]], "pr": null, "u": "https://www.coupang.com/vp/products/9334541257?vendorItemId=94640587004", "note": "가격 미확인"}, {"m": "cp_be", "b": "be", "p": "마비 에너지 스트립", "k": 3, "n": "마비 에너지 스트립 카페인 필름 30매 수험생 공부 몰입 3개", "c": [["노출상품ID", "9334541257"], ["옵션ID", "94640587005"], ["등록상품ID", "16004445039"]], "pr": null, "u": "https://www.coupang.com/vp/products/9334541257?vendorItemId=94640587005", "note": "가격 미확인"}, {"m": "cp_be", "b": "be", "p": "마비 에너지 스트립", "k": 4, "n": "마비 에너지 스트립 카페인 필름 30매 수험생 공부 몰입 4개", "c": [["노출상품ID", "9334541257"], ["옵션ID", "94640587007"], ["등록상품ID", "16004445039"]], "pr": null, "u": "https://www.coupang.com/vp/products/9334541257?vendorItemId=94640587007", "note": "가격 미확인"}, {"m": "cp_be", "b": "be", "p": "마비 에너지 스트립", "k": 5, "n": "마비 에너지 스트립 카페인 필름 30매 수험생 공부 몰입 5개", "c": [["노출상품ID", "9334541257"], ["옵션ID", "94640587006"], ["등록상품ID", "16004445039"]], "pr": null, "u": "https://www.coupang.com/vp/products/9334541257?vendorItemId=94640587006", "note": "가격 미확인"}, {"m": "cp_be", "b": "be", "p": "마비 에너지 스트립", "k": 6, "n": "마비 에너지 스트립 카페인 필름 30매 수험생 공부 몰입 6개", "c": [["노출상품ID", "9334541257"], ["옵션ID", "94640587003"], ["등록상품ID", "16004445039"]], "pr": null, "u": "https://www.coupang.com/vp/products/9334541257?vendorItemId=94640587003", "note": "가격 미확인"}, {"m": "cp_be", "b": "be", "p": "베르베린", "k": 1, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 영국산 베르베비스 파이토솜 1개", "c": [["노출상품ID", "8524402040"], ["옵션ID", "91690269071"], ["등록상품ID", "15319140645"]], "pr": 47000, "u": "https://www.coupang.com/vp/products/8524402040?vendorItemId=91690269071", "note": "옵션번호가 두 벌 등록됨"}, {"m": "cp_be", "b": "be", "p": "베르베린", "k": 2, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 영국산 베르베비스 파이토솜 2개", "c": [["노출상품ID", "8524402040"], ["옵션ID", "91690269091"], ["등록상품ID", "15319140645"]], "pr": 92300, "u": "https://www.coupang.com/vp/products/8524402040?vendorItemId=91690269091", "note": "3,000원 쿠폰 추가 필요 · 옵션번호가 두 벌 등록됨"}, {"m": "cp_be", "b": "be", "p": "베르베린", "k": 3, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 영국산 베르베비스 파이토솜 3개", "c": [["노출상품ID", "8524402040"], ["옵션ID", "91690269097"], ["등록상품ID", "15319140645"]], "pr": 129900, "u": "https://www.coupang.com/vp/products/8524402040?vendorItemId=91690269097", "note": "3,000원 쿠폰 추가 필요 · 옵션번호가 두 벌 등록됨"}, {"m": "cp_be", "b": "be", "p": "베르베린", "k": 4, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 영국산 베르베비스 파이토솜 4개", "c": [["노출상품ID", "8524402040"], ["옵션ID", "91690269080"], ["등록상품ID", "15319140645"]], "pr": 162800, "u": "https://www.coupang.com/vp/products/8524402040?vendorItemId=91690269080", "note": "3,000원 쿠폰 추가 필요 · 옵션번호가 두 벌 등록됨"}, {"m": "cp_be", "b": "be", "p": "베르베린", "k": 1, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 영국산 베르베비스 파이토솜 1개", "c": [["노출상품ID", "8524402040"], ["옵션ID", "95769158181"], ["등록상품ID", "15319140645"]], "pr": null, "u": "https://www.coupang.com/vp/products/8524402040?vendorItemId=95769158181", "note": "옵션번호가 두 벌 등록됨 · 이 옵션은 가격 미확인"}, {"m": "cp_be", "b": "be", "p": "베르베린", "k": 2, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 영국산 베르베비스 파이토솜 2개", "c": [["노출상품ID", "8524402040"], ["옵션ID", "95769158184"], ["등록상품ID", "15319140645"]], "pr": null, "u": "https://www.coupang.com/vp/products/8524402040?vendorItemId=95769158184", "note": "옵션번호가 두 벌 등록됨 · 이 옵션은 가격 미확인"}, {"m": "cp_be", "b": "be", "p": "베르베린", "k": 3, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 영국산 베르베비스 파이토솜 3개", "c": [["노출상품ID", "8524402040"], ["옵션ID", "95769158183"], ["등록상품ID", "15319140645"]], "pr": null, "u": "https://www.coupang.com/vp/products/8524402040?vendorItemId=95769158183", "note": "옵션번호가 두 벌 등록됨 · 이 옵션은 가격 미확인"}, {"m": "cp_be", "b": "be", "p": "베르베린", "k": 4, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 영국산 베르베비스 파이토솜 4개", "c": [["노출상품ID", "8524402040"], ["옵션ID", "95769158182"], ["등록상품ID", "15319140645"]], "pr": null, "u": "https://www.coupang.com/vp/products/8524402040?vendorItemId=95769158182", "note": "옵션번호가 두 벌 등록됨 · 이 옵션은 가격 미확인"}, {"m": "cp_be", "b": "be", "p": "슬립칵테일 3종 세트 (원가 추정)", "k": 1, "n": "앤드류 후버만 슬립칵테일 타임헬스 트레온산마그네슘 테아닌 아피제닌 3종 세트 1세트 1개", "c": [["노출상품ID", "7816775606"], ["옵션ID", "88279170057"], ["등록상품ID", "14612139792"]], "pr": 115000, "u": "https://www.coupang.com/vp/products/7816775606?vendorItemId=88279170057", "note": ""}, {"m": "cp_be", "b": "be", "p": "슬립칵테일 3종 세트 (원가 추정)", "k": 2, "n": "앤드류 후버만 슬립칵테일 타임헬스 트레온산마그네슘 테아닌 아피제닌 3종 세트 2개", "c": [["노출상품ID", "7816775606"], ["옵션ID", "88383892410"], ["등록상품ID", "14612139792"]], "pr": 209400, "u": "https://www.coupang.com/vp/products/7816775606?vendorItemId=88383892410", "note": ""}, {"m": "cp_be", "b": "be", "p": "테아닌 2개월", "k": 1, "n": "타임헬스 테아닌 120캡슐 2개월분 녹차잎 추출물 1개", "c": [["노출상품ID", "7816769964"], ["옵션ID", "88279140370"], ["등록상품ID", "14612135252"]], "pr": 38000, "u": "https://www.coupang.com/vp/products/7816769964?vendorItemId=88279140370", "note": ""}, {"m": "cp_be", "b": "be", "p": "테아닌 2개월", "k": 2, "n": "타임헬스 테아닌 120캡슐 2개월분 녹차잎 추출물 2개", "c": [["노출상품ID", "7816769964"], ["옵션ID", "88279140376"], ["등록상품ID", "14612135252"]], "pr": 72200, "u": "https://www.coupang.com/vp/products/7816769964?vendorItemId=88279140376", "note": ""}, {"m": "cp_be", "b": "be", "p": "테아닌 2개월", "k": 3, "n": "타임헬스 테아닌 120캡슐 2개월분 녹차잎 추출물 3개", "c": [["노출상품ID", "7816769964"], ["옵션ID", "88279140363"], ["등록상품ID", "14612135252"]], "pr": 102600, "u": "https://www.coupang.com/vp/products/7816769964?vendorItemId=88279140363", "note": ""}, {"m": "cp_be", "b": "be", "p": "테아닌 2개월", "k": 4, "n": "타임헬스 테아닌 120캡슐 2개월분 녹차잎 추출물 4개", "c": [["노출상품ID", "7816769964"], ["옵션ID", "88279140373"], ["등록상품ID", "14612135252"]], "pr": 129200, "u": "https://www.coupang.com/vp/products/7816769964?vendorItemId=88279140373", "note": ""}, {"m": "cp_be", "b": "be", "p": "아피제닌 4개월", "k": 1, "n": "타임헬스 아피제닌 120캡슐 4개월분 1개", "c": [["노출상품ID", "7800094897"], ["옵션ID", "88184612147"], ["등록상품ID", "14594270739"]], "pr": 38000, "u": "https://www.coupang.com/vp/products/7800094897?vendorItemId=88184612147", "note": ""}, {"m": "cp_be", "b": "be", "p": "아슈와간다", "k": 1, "n": "타임헬스 아슈와간다 아쉬와간다 ASHWAGANDHA 뿌리추출물 위타놀라이드 10% 1개", "c": [["노출상품ID", "7731110371"], ["옵션ID", "87844742485"], ["등록상품ID", "14519317428"]], "pr": 28000, "u": "https://www.coupang.com/vp/products/7731110371?vendorItemId=87844742485", "note": ""}, {"m": "cp_be", "b": "be", "p": "아슈와간다", "k": 2, "n": "타임헬스 아슈와간다 아쉬와간다 ASHWAGANDHA 뿌리추출물 위타놀라이드 10% 2개", "c": [["노출상품ID", "7731110371"], ["옵션ID", "87844742501"], ["등록상품ID", "14519317428"]], "pr": 53200, "u": "https://www.coupang.com/vp/products/7731110371?vendorItemId=87844742501", "note": ""}, {"m": "cp_be", "b": "be", "p": "아슈와간다", "k": 3, "n": "타임헬스 아슈와간다 아쉬와간다 ASHWAGANDHA 뿌리추출물 위타놀라이드 10% 3개", "c": [["노출상품ID", "7731110371"], ["옵션ID", "87844742436"], ["등록상품ID", "14519317428"]], "pr": 75600, "u": "https://www.coupang.com/vp/products/7731110371?vendorItemId=87844742436", "note": ""}, {"m": "cp_be", "b": "be", "p": "아슈와간다", "k": 4, "n": "타임헬스 아슈와간다 아쉬와간다 ASHWAGANDHA 뿌리추출물 위타놀라이드 10% 4개", "c": [["노출상품ID", "7731110371"], ["옵션ID", "87844742462"], ["등록상품ID", "14519317428"]], "pr": 95200, "u": "https://www.coupang.com/vp/products/7731110371?vendorItemId=87844742462", "note": ""}, {"m": "cp_be", "b": "be", "p": "알파GPC 2개월", "k": 1, "n": "타임헬스 알파GPC 콜린알포세레이트 고순도 파우더 2개월분 1개", "c": [["노출상품ID", "7656668078"], ["옵션ID", "87470365106"], ["등록상품ID", "14441089825"]], "pr": 48000, "u": "https://www.coupang.com/vp/products/7656668078?vendorItemId=87470365106", "note": ""}, {"m": "cp_be", "b": "be", "p": "알파GPC 2개월", "k": 2, "n": "타임헬스 알파GPC 콜린알포세레이트 고순도 파우더 2개월분 2개", "c": [["노출상품ID", "7656668078"], ["옵션ID", "87470365112"], ["등록상품ID", "14441089825"]], "pr": 91200, "u": "https://www.coupang.com/vp/products/7656668078?vendorItemId=87470365112", "note": ""}, {"m": "cp_be", "b": "be", "p": "알파GPC 2개월", "k": 3, "n": "타임헬스 알파GPC 콜린알포세레이트 고순도 파우더 2개월분 3개", "c": [["노출상품ID", "7656668078"], ["옵션ID", "87470365103"], ["등록상품ID", "14441089825"]], "pr": 129600, "u": "https://www.coupang.com/vp/products/7656668078?vendorItemId=87470365103", "note": ""}, {"m": "cp_be", "b": "be", "p": "알파GPC 2개월", "k": 4, "n": "타임헬스 알파GPC 콜린알포세레이트 고순도 파우더 2개월분 4개", "c": [["노출상품ID", "7656668078"], ["옵션ID", "87470365097"], ["등록상품ID", "14441089825"]], "pr": 163200, "u": "https://www.coupang.com/vp/products/7656668078?vendorItemId=87470365097", "note": ""}, {"m": "cp_be", "b": "be", "p": "포스파티딜세린", "k": 1, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 1개", "c": [["노출상품ID", "7656506201"], ["옵션ID", "87469554366"], ["등록상품ID", "14440940021"]], "pr": 38000, "u": "https://www.coupang.com/vp/products/7656506201?vendorItemId=87469554366", "note": ""}, {"m": "cp_be", "b": "be", "p": "포스파티딜세린", "k": 2, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 2개", "c": [["노출상품ID", "7656506201"], ["옵션ID", "87469554314"], ["등록상품ID", "14440940021"]], "pr": 68400, "u": "https://www.coupang.com/vp/products/7656506201?vendorItemId=87469554314", "note": ""}, {"m": "cp_be", "b": "be", "p": "포스파티딜세린", "k": 3, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 3개", "c": [["노출상품ID", "7656506201"], ["옵션ID", "87469554349"], ["등록상품ID", "14440940021"]], "pr": 96900, "u": "https://www.coupang.com/vp/products/7656506201?vendorItemId=87469554349", "note": ""}, {"m": "cp_be", "b": "be", "p": "포스파티딜세린", "k": 4, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 4개", "c": [["노출상품ID", "7656506201"], ["옵션ID", "87469554332"], ["등록상품ID", "14440940021"]], "pr": 121600, "u": "https://www.coupang.com/vp/products/7656506201?vendorItemId=87469554332", "note": ""}, {"m": "st_be", "b": "be", "p": "아피제닌 4개월", "k": 1, "n": "타임헬스 아피제닌 4개월분(120캡슐)", "c": [["상품번호", "9754925939"], ["상품그룹번호", "-"]], "pr": 43700, "u": "https://www.11st.co.kr/products/9754925939", "note": ""}, {"m": "st_be", "b": "be", "p": "루테인 4개월", "k": 1, "n": "타임헬스 루테인 120캡슐 4개월분 지아잔틴 메소지아잔틴", "c": [["상품번호", "9712696615"], ["상품그룹번호", "-"]], "pr": 56400, "u": "https://www.11st.co.kr/products/9712696615", "note": "옵션 있음(옵션별 가격은 파일에 없음)"}, {"m": "st_be", "b": "be", "p": "비건 오메가3 2개월", "k": 1, "n": "타임헬스 식물성 오메가3 2개월분(120캡슐)", "c": [["상품번호", "9512794078"], ["상품그룹번호", "-"]], "pr": 56400, "u": "https://www.11st.co.kr/products/9512794078", "note": "즉시할인 10% 적용 시 50,760원 · 옵션 있음(옵션별 가격은 파일에 없음)"}, {"m": "st_be", "b": "be", "p": "테아닌 2개월", "k": 4, "n": "타임헬스 테아닌 120캡슐 8개월분 녹차잎 추출물", "c": [["상품번호", "9429516515"], ["상품그룹번호", "13138479"]], "pr": 143600, "u": "https://www.11st.co.kr/products/9429516515", "note": "즉시할인 10% 적용 시 129,240원"}, {"m": "st_be", "b": "be", "p": "테아닌 2개월", "k": 3, "n": "타임헬스 테아닌 120캡슐 6개월분 녹차잎 추출물", "c": [["상품번호", "9429515747"], ["상품그룹번호", "13138479"]], "pr": 114000, "u": "https://www.11st.co.kr/products/9429515747", "note": "즉시할인 10% 적용 시 102,600원"}, {"m": "st_be", "b": "be", "p": "테아닌 2개월", "k": 2, "n": "타임헬스 테아닌 120캡슐 4개월분 녹차잎 추출물", "c": [["상품번호", "9429514459"], ["상품그룹번호", "13138479"]], "pr": 80200, "u": "https://www.11st.co.kr/products/9429514459", "note": "즉시할인 10% 적용 시 72,180원"}, {"m": "st_be", "b": "be", "p": "테아닌 2개월", "k": 1, "n": "타임헬스 테아닌 120캡슐 2개월분 녹차잎 추출물", "c": [["상품번호", "9429513046"], ["상품그룹번호", "13138479"]], "pr": 42200, "u": "https://www.11st.co.kr/products/9429513046", "note": "즉시할인 10% 적용 시 37,980원"}, {"m": "st_be", "b": "be", "p": "포스파티딜세린", "k": 4, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 4개월분", "c": [["상품번호", "9429507573"], ["상품그룹번호", "13138478"]], "pr": 135100, "u": "https://www.11st.co.kr/products/9429507573", "note": "즉시할인 10% 적용 시 121,590원"}, {"m": "st_be", "b": "be", "p": "포스파티딜세린", "k": 3, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 3개월분", "c": [["상품번호", "9429506863"], ["상품그룹번호", "13138478"]], "pr": 107700, "u": "https://www.11st.co.kr/products/9429506863", "note": "즉시할인 10% 적용 시 96,930원"}, {"m": "st_be", "b": "be", "p": "포스파티딜세린", "k": 2, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 2개월분", "c": [["상품번호", "9429506211"], ["상품그룹번호", "13138478"]], "pr": 76000, "u": "https://www.11st.co.kr/products/9429506211", "note": "즉시할인 10% 적용 시 68,400원"}, {"m": "st_be", "b": "be", "p": "포스파티딜세린", "k": 1, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐", "c": [["상품번호", "9429493405"], ["상품그룹번호", "13138478"]], "pr": 42200, "u": "https://www.11st.co.kr/products/9429493405", "note": "즉시할인 10% 적용 시 37,980원"}, {"m": "st_be", "b": "be", "p": "베르베린", "k": 4, "n": "타임헬스 파이토좀 베르베린 1000mg 4개월분 영국산 베르베비스 파이토솜", "c": [["상품번호", "9362748949"], ["상품그룹번호", "13021616"]], "pr": 183800, "u": "https://www.11st.co.kr/products/9362748949", "note": ""}, {"m": "st_be", "b": "be", "p": "베르베린", "k": 3, "n": "타임헬스 파이토좀 베르베린 1000mg 3개월분 영국산 베르베비스 파이토솜", "c": [["상품번호", "9362748189"], ["상품그룹번호", "13021616"]], "pr": 145900, "u": "https://www.11st.co.kr/products/9362748189", "note": "즉시할인 10% 적용 시 131,310원"}, {"m": "st_be", "b": "be", "p": "베르베린", "k": 2, "n": "타임헬스 파이토좀 베르베린 1000mg 2개월분 영국산 베르베비스 파이토솜", "c": [["상품번호", "9362747389"], ["상품그룹번호", "13021616"]], "pr": 102700, "u": "https://www.11st.co.kr/products/9362747389", "note": "즉시할인 10% 적용 시 92,430원"}, {"m": "st_be", "b": "be", "p": "베르베린", "k": 1, "n": "타임헬스 파이토좀 베르베린 1000mg 1개월분 영국산 베르베비스 파이토솜", "c": [["상품번호", "9362746016"], ["상품그룹번호", "13021616"]], "pr": 54100, "u": "https://www.11st.co.kr/products/9362746016", "note": ""}, {"m": "st_be", "b": "be", "p": "트레온산 마그네슘", "k": 5, "n": "타임헬스 트레온산 마그네슘 120캡슐 5개월분 마그네슘 마그테인 영국산", "c": [["상품번호", "9362695832"], ["상품그룹번호", "13021586"]], "pr": 243200, "u": "https://www.11st.co.kr/products/9362695832", "note": ""}, {"m": "st_be", "b": "be", "p": "트레온산 마그네슘", "k": 4, "n": "타임헬스 트레온산 마그네슘 120캡슐 4개월분 마그네슘 마그테인 영국산", "c": [["상품번호", "9362689515"], ["상품그룹번호", "13021586"]], "pr": 194600, "u": "https://www.11st.co.kr/products/9362689515", "note": ""}, {"m": "st_be", "b": "be", "p": "트레온산 마그네슘", "k": 3, "n": "타임헬스 트레온산 마그네슘 120캡슐 3개월분 마그네슘 마그테인 영국산", "c": [["상품번호", "9362684596"], ["상품그룹번호", "13021586"]], "pr": 154000, "u": "https://www.11st.co.kr/products/9362684596", "note": ""}, {"m": "st_be", "b": "be", "p": "트레온산 마그네슘", "k": 2, "n": "타임헬스 트레온산 마그네슘 120캡슐 2개월분 마그네슘 마그테인 영국산", "c": [["상품번호", "9362680503"], ["상품그룹번호", "13021586"]], "pr": 108100, "u": "https://www.11st.co.kr/products/9362680503", "note": ""}, {"m": "st_be", "b": "be", "p": "트레온산 마그네슘", "k": 1, "n": "타임헬스 트레온산 마그네슘 120캡슐 2100mg 마그네슘 마그테인 영국산", "c": [["상품번호", "9362625162"], ["상품그룹번호", "13021586"]], "pr": 54100, "u": "https://www.11st.co.kr/products/9362625162", "note": "즉시할인 2970원 적용 시 51,130원"}, {"m": "lo_be", "b": "be", "p": "루테인 4개월", "k": 1, "n": "타임헬스 루테인 지아잔틴 메소지아잔틴(120캡슐) 4개월분", "c": [["판매자상품번호", "LO2805154333"], ["전시상품번호", "LO2805154333"]], "pr": 56400, "u": "https://www.lotteon.com/p/product/LO2805154333", "note": "CM할인가 53,020원"}, {"m": "lo_be", "b": "be", "p": "베르베린", "k": 1, "n": "타임헬스 파이토좀 베르베린 1000mg 영국산 베르베비스 파이토솜 60캡슐", "c": [["판매자상품번호", "LO2621090629"], ["전시상품번호", "LO2621090629"]], "pr": 54100, "u": "https://www.lotteon.com/p/product/LO2621090629", "note": "CM할인가 50,860원"}, {"m": "lo_be", "b": "be", "p": "포스파티딜세린", "k": 1, "n": "타임헬스 포스파티딜세린 해바라기 레시틴", "c": [["판매자상품번호", "LO2221888189"], ["전시상품번호", "LO2221888189"]], "pr": 47500, "u": "https://www.lotteon.com/p/product/LO2221888189", "note": "CM할인가 44,650원"}, {"m": "lo_be", "b": "be", "p": "트레온산 마그네슘", "k": 1, "n": "타임헬스 트레온산 마그네슘 2100mg 120캡슐", "c": [["판매자상품번호", "LO2221883134"], ["전시상품번호", "LO2221883134"]], "pr": 54100, "u": "https://www.lotteon.com/p/product/LO2221883134", "note": "CM할인가 51,130원"}, {"m": "gm_be", "b": "be", "p": "비건 오메가3 2개월", "k": 4, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 4개", "c": [["마스터상품번호", "6669053876"], ["상품번호", "4905230591"]], "pr": 191600, "u": "https://item.gmarket.co.kr/Item?goodscode=4905230591", "note": ""}, {"m": "au_be", "b": "be", "p": "비건 오메가3 2개월", "k": 4, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 4개", "c": [["마스터상품번호", "6669053876"], ["상품번호", "F713266681"]], "pr": 191600, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F713266681", "note": ""}, {"m": "gm_be", "b": "be", "p": "비건 오메가3 2개월", "k": 3, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 3개", "c": [["마스터상품번호", "6669053014"], ["상품번호", "4905230194"]], "pr": 152100, "u": "https://item.gmarket.co.kr/Item?goodscode=4905230194", "note": ""}, {"m": "au_be", "b": "be", "p": "비건 오메가3 2개월", "k": 3, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 3개", "c": [["마스터상품번호", "6669053014"], ["상품번호", "F713266106"]], "pr": 152100, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F713266106", "note": ""}, {"m": "gm_be", "b": "be", "p": "비건 오메가3 2개월", "k": 2, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 2개", "c": [["마스터상품번호", "6669051055"], ["상품번호", "4905229549"]], "pr": 107100, "u": "https://item.gmarket.co.kr/Item?goodscode=4905229549", "note": ""}, {"m": "au_be", "b": "be", "p": "비건 오메가3 2개월", "k": 2, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 2개", "c": [["마스터상품번호", "6669051055"], ["상품번호", "F713264695"]], "pr": 107100, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F713264695", "note": ""}, {"m": "gm_be", "b": "be", "p": "비건 오메가3 2개월", "k": 1, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 1개", "c": [["마스터상품번호", "6669042452"], ["상품번호", "4905225221"]], "pr": 56400, "u": "https://item.gmarket.co.kr/Item?goodscode=4905225221", "note": ""}, {"m": "au_be", "b": "be", "p": "비건 오메가3 2개월", "k": 1, "n": "타임헬스 비건 오메가3 식물성 rTG 알티지 2개월분 1개", "c": [["마스터상품번호", "6669042452"], ["상품번호", "F713259639"]], "pr": 56400, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F713259639", "note": ""}, {"m": "gm_be", "b": "be", "p": "루테인 4개월", "k": 2, "n": "타임헬스 루테인 120캡슐 8개월분 지아잔틴 메소지아잔틴", "c": [["마스터상품번호", "6638890428"], ["상품번호", "4890386393"]], "pr": 107100, "u": "https://item.gmarket.co.kr/Item?goodscode=4890386393", "note": ""}, {"m": "au_be", "b": "be", "p": "루테인 4개월", "k": 2, "n": "타임헬스 루테인 120캡슐 8개월분 지아잔틴 메소지아잔틴", "c": [["마스터상품번호", "6638890428"], ["상품번호", "F698571273"]], "pr": 107100, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F698571273", "note": ""}, {"m": "gm_be", "b": "be", "p": "루테인 4개월", "k": 1, "n": "타임헬스 루테인 120캡슐 4개월분 지아잔틴 메소지아잔틴 1개", "c": [["마스터상품번호", "6638872398"], ["상품번호", "4890377379"]], "pr": 56400, "u": "https://item.gmarket.co.kr/Item?goodscode=4890377379", "note": ""}, {"m": "au_be", "b": "be", "p": "루테인 4개월", "k": 1, "n": "타임헬스 루테인 120캡슐 4개월분 지아잔틴 메소지아잔틴 1개", "c": [["마스터상품번호", "6638872398"], ["상품번호", "F698561904"]], "pr": 56400, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F698561904", "note": ""}, {"m": "gm_be", "b": "be", "p": "알파GPC 2개월", "k": 4, "n": "타임헬스 알파GPC 콜린 알포세레이트 고순도 파우더 8개월", "c": [["마스터상품번호", "6540821980"], ["상품번호", "4841027850"]], "pr": 187700, "u": "https://item.gmarket.co.kr/Item?goodscode=4841027850", "note": ""}, {"m": "au_be", "b": "be", "p": "알파GPC 2개월", "k": 4, "n": "타임헬스 알파GPC 콜린 알포세레이트 고순도 파우더 8개월", "c": [["마스터상품번호", "6540821980"], ["상품번호", "F648318131"]], "pr": 187700, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F648318131", "note": ""}, {"m": "gm_be", "b": "be", "p": "알파GPC 2개월", "k": 3, "n": "타임헬스 알파GPC 콜린 알포세레이트 고순도 파우더 6개월", "c": [["마스터상품번호", "6540821033"], ["상품번호", "4841027389"]], "pr": 149000, "u": "https://item.gmarket.co.kr/Item?goodscode=4841027389", "note": ""}, {"m": "au_be", "b": "be", "p": "알파GPC 2개월", "k": 3, "n": "타임헬스 알파GPC 콜린 알포세레이트 고순도 파우더 6개월", "c": [["마스터상품번호", "6540821033"], ["상품번호", "F648317870"]], "pr": 149000, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F648317870", "note": ""}, {"m": "gm_be", "b": "be", "p": "알파GPC 2개월", "k": 2, "n": "타임헬스 알파GPC 콜린 알포세레이트 고순도 파우더 4개월", "c": [["마스터상품번호", "6540819804"], ["상품번호", "4841026700"]], "pr": 104900, "u": "https://item.gmarket.co.kr/Item?goodscode=4841026700", "note": ""}, {"m": "au_be", "b": "be", "p": "알파GPC 2개월", "k": 2, "n": "타임헬스 알파GPC 콜린 알포세레이트 고순도 파우더 4개월", "c": [["마스터상품번호", "6540819804"], ["상품번호", "F648317419"]], "pr": 104900, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F648317419", "note": ""}, {"m": "gm_be", "b": "be", "p": "알파GPC 2개월", "k": 1, "n": "타임헬스 알파GPC 콜린 알포세레이트 고순도 파우더 2개월", "c": [["마스터상품번호", "6540799518"], ["상품번호", "4841015094"]], "pr": 55200, "u": "https://item.gmarket.co.kr/Item?goodscode=4841015094", "note": ""}, {"m": "au_be", "b": "be", "p": "알파GPC 2개월", "k": 1, "n": "타임헬스 알파GPC 콜린 알포세레이트 고순도 파우더 2개월", "c": [["마스터상품번호", "6540799518"], ["상품번호", "F648309850"]], "pr": 55200, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F648309850", "note": ""}, {"m": "gm_be", "b": "be", "p": "테아닌 2개월", "k": 1, "n": "타임헬스 테아닌 녹차잎 추출물 4개월(120캡슐)", "c": [["마스터상품번호", "6540791436"], ["상품번호", "4841009982"]], "pr": 43700, "u": "https://item.gmarket.co.kr/Item?goodscode=4841009982", "note": ""}, {"m": "au_be", "b": "be", "p": "테아닌 2개월", "k": 1, "n": "타임헬스 테아닌 녹차잎 추출물 4개월(120캡슐)", "c": [["마스터상품번호", "6540791436"], ["상품번호", "F648307239"]], "pr": 43700, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F648307239", "note": ""}, {"m": "gm_be", "b": "be", "p": "테아닌 2개월", "k": 4, "n": "타임헬스 테아닌 녹차잎 추출물 8개월", "c": [["마스터상품번호", "6540785997"], ["상품번호", "4841006399"]], "pr": 148600, "u": "https://item.gmarket.co.kr/Item?goodscode=4841006399", "note": ""}, {"m": "au_be", "b": "be", "p": "테아닌 2개월", "k": 4, "n": "타임헬스 테아닌 녹차잎 추출물 8개월", "c": [["마스터상품번호", "6540785997"], ["상품번호", "F648304416"]], "pr": 148600, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F648304416", "note": ""}, {"m": "gm_be", "b": "be", "p": "테아닌 2개월", "k": 3, "n": "타임헬스 테아닌 녹차잎 추출물 6개월", "c": [["마스터상품번호", "6540783868"], ["상품번호", "4841005268"]], "pr": 118000, "u": "https://item.gmarket.co.kr/Item?goodscode=4841005268", "note": ""}, {"m": "au_be", "b": "be", "p": "테아닌 2개월", "k": 3, "n": "타임헬스 테아닌 녹차잎 추출물 6개월", "c": [["마스터상품번호", "6540783868"], ["상품번호", "F648303491"]], "pr": 118000, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F648303491", "note": ""}, {"m": "gm_be", "b": "be", "p": "테아닌 2개월", "k": 2, "n": "타임헬스 테아닌 녹차잎 추출물 4개월", "c": [["마스터상품번호", "6540675837"], ["상품번호", "4840944956"]], "pr": 83000, "u": "https://item.gmarket.co.kr/Item?goodscode=4840944956", "note": ""}, {"m": "au_be", "b": "be", "p": "테아닌 2개월", "k": 2, "n": "타임헬스 테아닌 녹차잎 추출물 4개월", "c": [["마스터상품번호", "6540675837"], ["상품번호", "F648259516"]], "pr": 83000, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F648259516", "note": ""}, {"m": "gm_be", "b": "be", "p": "테아닌 2개월", "k": 1, "n": "타임헬스 테아닌 녹차잎 추출물 2개월(120캡슐)", "c": [["마스터상품번호", "6540670910"], ["상품번호", "4840942623"]], "pr": 43700, "u": "https://item.gmarket.co.kr/Item?goodscode=4840942623", "note": ""}, {"m": "au_be", "b": "be", "p": "테아닌 2개월", "k": 1, "n": "타임헬스 테아닌 녹차잎 추출물 2개월(120캡슐)", "c": [["마스터상품번호", "6540670910"], ["상품번호", "F648257056"]], "pr": 43700, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F648257056", "note": ""}, {"m": "gm_be", "b": "be", "p": "포스파티딜세린", "k": 4, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 4개월분", "c": [["마스터상품번호", "6297903386"], ["상품번호", "4723371747"]], "pr": 135100, "u": "https://item.gmarket.co.kr/Item?goodscode=4723371747", "note": ""}, {"m": "au_be", "b": "be", "p": "포스파티딜세린", "k": 4, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 4개월분", "c": [["마스터상품번호", "6297903386"], ["상품번호", "F530385439"]], "pr": 135100, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F530385439", "note": ""}, {"m": "gm_be", "b": "be", "p": "포스파티딜세린", "k": 3, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 3개월분", "c": [["마스터상품번호", "6297855948"], ["상품번호", "4723347644"]], "pr": 107700, "u": "https://item.gmarket.co.kr/Item?goodscode=4723347644", "note": ""}, {"m": "au_be", "b": "be", "p": "포스파티딜세린", "k": 3, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 3개월분", "c": [["마스터상품번호", "6297855948"], ["상품번호", "F530363293"]], "pr": 107700, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F530363293", "note": ""}, {"m": "au_be", "b": "be", "p": "포스파티딜세린", "k": 2, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐 2개월분", "c": [["마스터상품번호", "6297854569"], ["상품번호", "F530362634"]], "pr": 76000, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F530362634", "note": ""}, {"m": "gm_be", "b": "be", "p": "포스파티딜세린", "k": 1, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐", "c": [["마스터상품번호", "6297852879"], ["상품번호", "4723346206"]], "pr": 42200, "u": "https://item.gmarket.co.kr/Item?goodscode=4723346206", "note": ""}, {"m": "au_be", "b": "be", "p": "포스파티딜세린", "k": 1, "n": "타임헬스 포스파티딜세린 해바라기 레시틴 60캡슐", "c": [["마스터상품번호", "6297852879"], ["상품번호", "F530361779"]], "pr": 42200, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F530361779", "note": ""}, {"m": "au_be", "b": "be", "p": "베르베린", "k": 2, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 2개월분 영국산 베르베비스 파이토솜", "c": [["마스터상품번호", "6297711855"], ["상품번호", "F530299012"]], "pr": 102700, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F530299012", "note": ""}, {"m": "au_be", "b": "be", "p": "베르베린", "k": 1, "n": "타임헬스 파이토좀 베르베린 1000mg 60캡슐 영국산 베르베비스 파이토솜", "c": [["마스터상품번호", "6297694608"], ["상품번호", "F530291370"]], "pr": 54000, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F530291370", "note": ""}, {"m": "gm_be", "b": "be", "p": "트레온산 마그네슘", "k": 5, "n": "타임헬스 트레온산 마그네슘 120캡슐 5개월분 마그테인 영국산", "c": [["마스터상품번호", "6230215820"], ["상품번호", "4690762028"]], "pr": 235000, "u": "https://item.gmarket.co.kr/Item?goodscode=4690762028", "note": ""}, {"m": "au_be", "b": "be", "p": "트레온산 마그네슘", "k": 5, "n": "타임헬스 트레온산 마그네슘 120캡슐 5개월분 마그테인 영국산", "c": [["마스터상품번호", "6230215820"], ["상품번호", "F496648354"]], "pr": 235000, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F496648354", "note": ""}, {"m": "gm_be", "b": "be", "p": "트레온산 마그네슘", "k": 4, "n": "타임헬스 트레온산 마그네슘 120캡슐 4개월분 마그테인 영국산", "c": [["마스터상품번호", "6230212950"], ["상품번호", "4690760286"]], "pr": 188000, "u": "https://item.gmarket.co.kr/Item?goodscode=4690760286", "note": ""}, {"m": "au_be", "b": "be", "p": "트레온산 마그네슘", "k": 4, "n": "타임헬스 트레온산 마그네슘 120캡슐 4개월분 마그테인 영국산", "c": [["마스터상품번호", "6230212950"], ["상품번호", "F496647276"]], "pr": 188000, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F496647276", "note": ""}, {"m": "gm_be", "b": "be", "p": "트레온산 마그네슘", "k": 3, "n": "타임헬스 트레온산 마그네슘 120캡슐 3개월분 마그테인 영국산", "c": [["마스터상품번호", "6230211664"], ["상품번호", "4690759566"]], "pr": 148800, "u": "https://item.gmarket.co.kr/Item?goodscode=4690759566", "note": ""}, {"m": "au_be", "b": "be", "p": "트레온산 마그네슘", "k": 3, "n": "타임헬스 트레온산 마그네슘 120캡슐 3개월분 마그테인 영국산", "c": [["마스터상품번호", "6230211664"], ["상품번호", "F496646619"]], "pr": 148800, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F496646619", "note": ""}, {"m": "gm_be", "b": "be", "p": "트레온산 마그네슘", "k": 2, "n": "타임헬스 트레온산 마그네슘 120캡슐 2개월분 마그테인 영국산", "c": [["마스터상품번호", "6230207620"], ["상품번호", "4690757635"]], "pr": 104400, "u": "https://item.gmarket.co.kr/Item?goodscode=4690757635", "note": ""}, {"m": "au_be", "b": "be", "p": "트레온산 마그네슘", "k": 2, "n": "타임헬스 트레온산 마그네슘 120캡슐 2개월분 마그테인 영국산", "c": [["마스터상품번호", "6230207620"], ["상품번호", "F496644601"]], "pr": 104400, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F496644601", "note": ""}, {"m": "gm_be", "b": "be", "p": "트레온산 마그네슘", "k": 1, "n": "타임헬스 트레온산 마그네슘 120캡슐 2100mg 마그테인 영국산", "c": [["마스터상품번호", "6214222380"], ["상품번호", "4682846181"]], "pr": 52200, "u": "https://item.gmarket.co.kr/Item?goodscode=4682846181", "note": ""}, {"m": "au_be", "b": "be", "p": "트레온산 마그네슘", "k": 1, "n": "타임헬스 트레온산 마그네슘 120캡슐 2100mg 마그테인 영국산", "c": [["마스터상품번호", "6214222380"], ["상품번호", "F489123138"]], "pr": 52200, "u": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F489123138", "note": ""}, {"m": "gm_be", "b": "be", "p": "아피제닌 4개월", "k": 1, "n": "해외 타임헬스 아피제닌 120캡슐 4개월분", "c": [["마스터상품번호", "3883227714"], ["상품번호", "3645139694"]], "pr": 47500, "u": "https://item.gmarket.co.kr/Item?goodscode=3645139694", "note": ""}]};
+</script>
+<script>
+{
+const P=window.PRICE;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(typeof n==='number')?n.toLocaleString('ko-KR'):(n==null?'':String(n));
+const bl={vv:'비타바이브',be:'브레인에센스'};
+let pf='be';
+const ship=()=>$('withShip')&&$('withShip').checked;
+const cls=r=>r==null?'':r<0.2?'neg':r<0.4?'warn':'ok';
+const u=r=>r.unit||'개';
+// 공헌이익(몰 수수료 전) = 상시판매가 − 원가 − 물류비 (+ 고객 배송비, 켰을 때)
+const gp=(b,r)=>r.base-r.cost-r.logi+(b==='be'&&ship()?r.cship:0);
+$('pUpd').textContent='기준가 출처: '+P.source+' · 마지막 확인 '+P.updated.replace(/-/g,'.');
+function prodRows(b){const out=[];P.items.filter(i=>i.b===b).forEach(i=>i.rows.forEach(r=>{const g=gp(b,r);out.push({i,r,g,rate:g/r.base})}));return out;}
+let pSel='',pQ='';
+function render(){
+  const names=P.items.filter(i=>i.b===pf).map(i=>i.n);if(pSel&&!names.includes(pSel))pSel='';
+  $('pSel').innerHTML='<option value="">상품명 전체</option>'+names.map(n=>'<option'+(n===pSel?' selected':'')+'>'+esc(n)+'</option>').join('');
+  const rs=prodRows(pf).filter(x=>(!pSel||x.i.n===pSel)&&(!pQ||x.i.n.toLowerCase().includes(pQ.toLowerCase())));
+  let h='<thead><tr><th class="name">'+bl[pf]+' 제품 · 번들</th><th class="num">소비자가</th><th class="num">상시판매가</th><th class="num">개당</th><th class="num">원가</th><th class="num">물류비</th><th class="num">원가+물류비</th><th class="num">공헌이익</th><th class="num">공헌이익률</th></tr></thead><tbody>';
+  let last='';
+  rs.forEach(({i,r,g,rate})=>{
+    const first=i.n!==last;last=i.n;
+    h+='<tr'+(first?' class="grp"':'')+'><td class="name">'+(first?'<b>'+esc(i.n)+'</b> ':'<span class="mut">ㄴ</span> ')+r.k+u(r)+'</td><td class="num">'+(r.list?won(r.list):'-')+'</td><td class="num"><b>'+won(r.base)+'</b></td><td class="num">'+won(Math.round(r.base/r.k))+'</td><td class="num">'+won(r.cost)+'</td><td class="num">'+won(r.logi)+'</td><td class="num">'+won(r.cost+r.logi)+'</td><td class="num"><span class="'+cls(rate)+'">'+won(Math.round(g))+'</span></td><td class="num"><span class="'+cls(rate)+'">'+(rate*100).toFixed(1)+'%</span></td></tr>';
+  });
+  $('pProd').innerHTML=h+'</tbody>';
+  const only=$('onlyDiff').checked;
+  const st=c=>{
+    if(c.match)return['일치','good'];
+    if(c.base==null)return['기준가 없음','q'];
+    if(c.q)return[c.qt||'확인 필요','bad'];
+    if(c.cp===0)return['쿠팡 미노출','bad'];
+    const vals=[c.own,c.cp,c.ss].filter(v=>typeof v==='number'&&v>0);
+    if(vals.some(v=>v!==c.base))return['다름','bad'];
+    return['일치','good'];
+  };
+  const rows=P.check.filter(c=>c.b===pf).map(c=>({c,s:st(c)})).filter(x=>!only||x.s[0]!=='일치');
+  const pv=(v,base)=>v==null?'<span class="pill q">미확인</span>':v===0?'<span class="neg">검색 안 됨</span>':(typeof v==='number'&&typeof base==='number'&&v!==base)?'<span class="neg">'+won(v)+'</span>':won(v);
+  $('pCheck').innerHTML=rows.map(({c,s})=>'<tr><td>'+bl[c.b]+'</td><td><b>'+esc(c.n)+'</b>'+(c.note?'<br><small>'+esc(c.note)+'</small>':'')+'</td><td class="num">'+(c.base==null?'-':won(c.base))+'</td><td class="num">'+pv(c.own,c.base)+'</td><td class="num">'+pv(c.cp,c.base)+(c.cpo?'<br><small>'+esc(c.cpo)+'</small>':'')+'</td><td class="num">'+pv(c.ss,c.base)+'</td><td><span class="pill '+s[1]+'">'+s[0]+'</span></td></tr>').join('')||'<tr><td colspan="7">다른 가격이 없습니다.</td></tr>';
+  const all=P.check.filter(c=>c.b===pf).map(st);
+  const nd=all.filter(s=>s[0]!=='일치'&&s[0]!=='기준가 없음').length,nb=all.filter(s=>s[0]==='기준가 없음').length;
+  $('pCheckNote').textContent='쿠팡은 12월 29일 17시 40분~18시에 상품 페이지에서 본 최종 판매가(쿠폰·할인 적용 후), 스마트스토어는 보내주신 두 스토어 내보내기 파일의 할인가입니다. 행사 중인 옵션은 대조에서 뺐습니다. 확인이 필요한 것 '+nd+'건, 기준가가 없는 것 '+nb+'건입니다.';
+  const ra=prodRows(pf);const low=ra.reduce((a,x)=>!a||x.rate<a.rate?x:a,null);const neg=ra.filter(x=>x.g<0).length;
+  $('pKpi').innerHTML='<div class="kpi"><b><em>'+nd+'건</em></b><span>'+bl[pf]+' 기준가와 다르거나 확인이 필요한 판매가</span></div><div class="kpi"><b>'+ra.length+'개</b><span>기준가표의 번들 수</span></div>'+(low?'<div class="kpi"><b>'+(low.rate*100).toFixed(1)+'%</b><span>가장 낮은 공헌이익률: '+esc(low.i.n)+' '+low.r.k+u(low.r)+'</span></div>':'')+'<div class="kpi"><b>'+neg+'개</b><span>수수료 전에도 남지 않는 번들</span></div>';
+}
+function csv(bs){
+  const head=['브랜드','제품','번들','단위','소비자가','상시판매가','개당','원가','물류비','원가+물류비','공헌이익','공헌이익률(%)'];
+  const lines=[head];
+  bs.forEach(b=>prodRows(b).forEach(({i,r,g,rate})=>lines.push([bl[b],i.n,r.k,u(r),r.list||'',r.base,Math.round(r.base/r.k),r.cost,r.logi,r.cost+r.logi,Math.round(g),(rate*100).toFixed(1)])));
+  return lines.map(l=>l.map(x=>{x=String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(',')).join('\r\n');
+}
+let DLS=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{DLS=d}).catch(()=>{})}catch(e){}
+const toTsv=t=>{const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'){row.push(f.replace(/\r$/,''));out.push(row.join('\t'));row=[];f=''}else f+=c}row.push(f);out.push(row.join('\t'));return out.join('\n')};
+const showText=(name,text)=>{let box=document.getElementById('dlBox');if(!box){box=document.createElement('div');box.id='dlBox';box.className='dlbox';box.innerHTML='<div class="dlin"><b id="dlName"></b><p class="note">이 화면에서는 파일 저장이 막혀 있어 표 내용을 아래에 띄웠어요. 모두 선택해서 복사한 뒤 엑셀에 붙여 넣으면 됩니다.</p><textarea id="dlText" rows="12" readonly></textarea><div class="obtn"><button type="button" id="dlCopy" class="primary">전체 복사</button><button type="button" id="dlClose">닫기</button><span class="note" id="dlMsg"></span></div></div>';document.body.appendChild(box);box.querySelector('#dlClose').addEventListener('click',()=>{box.hidden=true});box.querySelector('#dlCopy').addEventListener('click',()=>{const t=box.querySelector('#dlText');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(()=>{box.querySelector('#dlMsg').textContent='복사했어요.'},()=>{box.querySelector('#dlMsg').textContent=ok?'복사했어요.':'Ctrl+C로 복사해 주세요.'})}else box.querySelector('#dlMsg').textContent=ok?'복사했어요.':'Ctrl+C로 복사해 주세요.'});}
+  box.querySelector('#dlName').textContent=name;box.querySelector('#dlText').value=toTsv(text);box.querySelector('#dlMsg').textContent='';box.hidden=false;};
+const fileDl=(name,text)=>{try{const u=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}catch(e){showText(name,text);}};
+const dl=(name,text)=>{if(DLS){DLS.save({filename:name,data:'\ufeff'+text}).catch(()=>showText(name,text));}else if(!window.claude)fileDl(name,text);else showText(name,text);};
+$('pDl').addEventListener('click',()=>dl('공헌이익_'+bl[pf]+'_'+P.updated+'.csv',csv([pf])));
+$('pDlAll').addEventListener('click',()=>dl('공헌이익_전체_'+P.updated+'.csv',csv(['be','vv'])));
+$('pFee').innerHTML=Object.keys(P.fees).map(m=>'<tr><td><b>'+esc(m)+'</b></td><td class="num">'+(P.fees[m]==null?'<span class="pill q">미설정</span>':P.fees[m]+'%')+'</td><td>'+esc(P.feeNote[m]||'')+'</td></tr>').join('');
+$('pIdeas').innerHTML=P.ideas.map(i=>'<div class="idea"><b>'+esc(i[0])+'</b>'+esc(i[1])+'</div>').join('');
+document.querySelectorAll('[data-pf]').forEach(b=>b.addEventListener('click',()=>{pf=b.dataset.pf;document.querySelectorAll('[data-pf]').forEach(x=>x.setAttribute('aria-pressed',x===b));render();}));
+$('onlyDiff').addEventListener('change',render);
+$('withShip').addEventListener('change',()=>{render();calc();});
+$('pSel').addEventListener('change',e=>{pSel=e.target.value;render();});
+$('pQ').addEventListener('input',e=>{pQ=e.target.value.trim();render();});
+render();
+// 프로모션 손익 계산기
+const mp=(b,m,price)=>{const R=P.priceRule[b];return R&&R.ext.includes(m)?Math.round(price*(1+R.up)/100)*100:price;};
+const cm=(row,b,m,price)=>{const fee=P.fees[m];if(fee==null)return null;return price-row.cost-row.logi-price*fee/100+(b==='be'&&ship()?row.cship:0);};
+const sel=$('cProd'),mall=$('cMall');
+const opts=[];P.items.forEach(i=>i.rows.forEach(r=>opts.push({i,r})));
+sel.innerHTML=opts.map((o,x)=>'<option value="'+x+'">'+esc(bl[o.i.b]+' · '+o.i.n+' '+o.r.k+u(o.r)+' ('+won(o.r.base)+'원)')+'</option>').join('');
+const fillMall=()=>{const o=opts[sel.value]||opts[0];mall.innerHTML=P.malls[o.i.b].map(m=>'<option>'+esc(m)+'</option>').join('');};
+function calc(){
+  const o=opts[sel.value]||opts[0],m=mall.value||P.malls[o.i.b][0],fee=P.fees[m];
+  const disc=parseFloat($('cDisc').value)||0,coup=parseFloat($('cCoup').value)||0;
+  const list=mp(o.i.b,m,o.r.base);const price=Math.round(list*(1-disc/100));
+  const c=fee==null?null:cm(o.r,o.i.b,m,price)-coup;
+  const base=cm(o.r,o.i.b,m,list);
+  $('cRes').innerHTML='<div><span>행사 판매가</span><b>'+won(price)+'원</b></div><div><span>공헌이익</span><b class="'+(c==null?'':cls(c/price))+'">'+(c==null?'수수료 미설정':won(Math.round(c))+'원')+'</b></div><div><span>이익률</span><b>'+(c==null?'-':(c/price*100).toFixed(1)+'%')+'</b></div><div><span>상시가 대비 줄어드는 이익</span><b>'+(c==null||base==null?'-':won(Math.round(base-c))+'원')+'</b></div>';
+}
+sel.addEventListener('change',()=>{fillMall();calc()});['cMall','cDisc','cCoup'].forEach(id=>$(id).addEventListener('input',calc));
+fillMall();calc();
+window.__dl=dl;
+const route=()=>{const h=location.hash.slice(1);const t=(h==='ops'||h.startsWith('o-'))?'ops':(h==='mall'||h.startsWith('m-'))?'mall':(h==='price'||h.startsWith('p-'))?'price':'promo';['promo','price','mall','ops'].forEach(x=>{$('tab-'+x).hidden=x!==t});document.querySelectorAll('.tb').forEach(a=>a.setAttribute('aria-current',a.dataset.t===t?'page':'false'));};
+addEventListener('hashchange',route);route();
+}
+</script>
+<script>
+{
+const M=window.MALL,P=window.PRICE;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(typeof n==='number')?n.toLocaleString('ko-KR'):'';
+const bl={vv:'비타바이브',be:'브레인에센스'};
+const find=(p,k)=>{const it=P.items.find(i=>i.n===p);return it?it.rows.find(r=>r.k===k):null;};
+let brand='be',cur='all',q='';
+const mOf=id=>M.malls.find(m=>m.id===id);
+$('mUpd').textContent='코드 출처: 자사몰 메인 페이지, 스마트스토어 내보내기 파일, 쿠팡 Wing 내보내기와 상품 페이지 · 마지막 확인 '+M.updated.replace(/-/g,'.');
+function seg(){
+  const ms=M.malls.filter(m=>m.brand===brand);
+  $('mSeg').innerHTML='<button type="button" data-mm="all" aria-pressed="'+(cur==='all')+'">전체</button>'+ms.map(m=>'<button type="button" data-mm="'+m.id+'" aria-pressed="'+(m.id===cur)+'"'+(m.fee?'':' disabled title="준비 중"')+'>'+esc(m.label)+(m.fee?'':' · 준비 중')+'</button>').join('');
+  $('mSeg').querySelectorAll('[data-mm]').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;cur=b.dataset.mm;seg();render();}));
+}
+const unit=r=>{const b=r.p?find(r.p,r.k):null;return (b&&b.unit)||'개';};
+const split=r=>{const m=r.n.match(/^(.*?)[,\s]+(\d+\s*(?:개|박스|세트|포))$/);
+  if(m&&!/^\d+\s*포$/.test(m[2]))return [m[1].trim(),m[2].replace(/\s+/g,'')];
+  return [r.n, r.k+unit(r)];};
+function data(which,useQ=true){
+  const ids=which==='all'?M.malls.filter(m=>m.brand===brand&&m.fee).map(m=>m.id):[which];
+  return M.rows.filter(r=>ids.includes(r.m)&&(!useQ||((!pf||(r.p||'기준가표 없음')===pf)&&(!q||(r.n+' '+(r.p||'')).toLowerCase().includes(q.toLowerCase()))))).map(r=>{
+    const mm=mOf(r.m),fee=P.fees[mm.fee],b0=r.p?find(r.p,r.k):null,base=b0&&mm.ext?Object.assign({},b0,{base:Math.round(b0.base*1.1/100)*100}):b0;
+    const cm=(base&&typeof r.pr==='number'&&fee!=null)?r.pr+(base.cship||0)-base.cost-base.logi-r.pr*fee/100:null;
+    const [pn,op]=split(r);
+    return {r,mm,base,cm,pn,op,diff:(base&&typeof r.pr==='number')?r.pr-base.base:null};
+  });
+}
+let pf='';
+function prodSel(){
+  const ids=M.malls.filter(m=>m.brand===brand&&(cur==='all'||m.id===cur)).map(m=>m.id);
+  const ps=[...new Set(M.rows.filter(r=>ids.includes(r.m)).map(r=>r.p||'기준가표 없음'))].sort((a,b)=>a.localeCompare(b,'ko'));
+  if(pf&&!ps.includes(pf))pf='';
+  $('mP').innerHTML='<option value="">상품명 전체</option>'+ps.map(x=>'<option'+(x===pf?' selected':'')+'>'+esc(x)+'</option>').join('');
+}
+function table(d,mm){
+  const labs=[...new Set(d.flatMap(x=>x.r.c.map(c=>c[0])))];
+  let h='<div class="card scroll"><table><thead><tr>'+labs.map(l=>'<th>'+esc(l)+'</th>').join('')+'<th class="name">상품명</th><th>옵션</th><th class="num">판매가</th><th class="num">기준가</th><th class="num">차이</th><th class="num">수수료 후 공헌이익</th><th>상품 페이지</th><th>메모</th></tr></thead><tbody>';
+  const key=x=>JSON.stringify([x.r.c,x.r.u,x.pn]);
+  h+=d.map((x,ix)=>{const {r,base,cm,diff,pn,op}=x;const cd=Object.fromEntries(r.c);
+    const first=ix===0||key(d[ix-1])!==key(x);let span=1;if(first){while(ix+span<d.length&&key(d[ix+span])===key(x))span++;}
+    const rs=span>1?' rowspan="'+span+'"':'';
+    return '<tr'+(first?' class="grp"':'')+'>'+(first?labs.map(l=>'<td class="code"'+rs+'>'+esc(cd[l]||'-')+'</td>').join('')+'<td class="name"'+rs+'><span class="clip" title="'+esc(pn)+' (눌러서 펼치기)">'+esc(pn)+'</span></td>':'')+'<td>'+esc(op)+'</td><td class="num">'+(typeof r.pr==='number'?won(r.pr):'<span class="pill q">미확인</span>')+'</td><td class="num">'+(base?won(base.base):'-')+'</td><td class="num">'+(diff==null?'-':diff===0?'<span class="ok">0</span>':'<span class="'+(/판매자할인/.test(r.note)?'mut':'neg')+'">'+(diff>0?'+':'')+won(diff)+'</span>')+'</td><td class="num">'+(cm==null?'-':'<span class="'+(cm/r.pr<0.2?'neg':cm/r.pr<0.4?'warn':'ok')+'">'+won(Math.round(cm))+'</span><br><small>'+(cm/r.pr*100).toFixed(1)+'%</small>')+'</td>'+(first?'<td'+rs+'>'+(r.u?'<a href="'+esc(r.u)+'" target="_blank" rel="noopener">열기</a>':'<span class="pill q">링크 없음</span>')+'</td>':'')+'<td><small class="mut">'+esc(r.note||'')+'</small></td></tr>';}).join('')||'<tr><td colspan="9">해당하는 상품이 없습니다.</td></tr>';
+  return h+'</tbody></table></div>';
+}
+function render(){
+  const all=cur==='all',mm=all?null:mOf(cur);
+  prodSel();
+  $('mTitle').textContent=bl[brand]+' · '+(all?'전체 몰':mm.full+' · 수수료 '+P.fees[mm.fee]+'%');
+  $('mNote').textContent=(all?'':mm.note+' ')+'수수료 후 공헌이익 = 판매가 + 고객 배송비(브레인에센스 9,000원) − 원가 − 물류비 − 판매가×수수료. 기준가는 제품 기본가(기준가표) 그대로이고(G마켓·옥션·11번가·롯데온은 자사몰 기준가의 110%, 100원 단위), 다른 가격은 가격 · 공헌이익 탭 확인 목록에 띄웁니다. 상품명을 누르면 펼쳐집니다.';
+  if(all){$('mTable').innerHTML=M.malls.filter(m=>m.brand===brand&&m.fee).map(m=>{const d=data(cur).filter(x=>x.r.m===m.id);return d.length?'<h3 class="mgrp">'+esc(m.full)+' · 수수료 '+P.fees[m.fee]+'%</h3>'+table(d,m):'';}).join('')||'<p class="note">해당하는 상품이 없습니다.</p>';}
+  else $('mTable').innerHTML=table(data(cur),mm);
+  $('mTable').querySelectorAll('.clip').forEach(e=>e.addEventListener('click',()=>e.classList.toggle('open')));
+}
+const toCsv=d=>{const labs=[...new Set(d.flatMap(x=>x.r.c.map(c=>c[0])))];
+  const lines=[['몰',...labs,'상품명','옵션','판매가','기준가','차이','수수료 후 공헌이익','상품 페이지','메모']];
+  d.forEach(({r,mm,base,cm,diff,pn,op})=>{const cd=Object.fromEntries(r.c);lines.push([mm.full,...labs.map(l=>cd[l]||''),pn,op,r.pr==null?'':r.pr,base?base.base:'',diff==null?'':diff,cm==null?'':Math.round(cm),r.u,r.note]);});
+  return lines.map(l=>l.map(x=>{x=String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(',')).join('\r\n');};
+$('mBrand').querySelectorAll('[data-mb]').forEach(b=>b.addEventListener('click',()=>{brand=b.dataset.mb;cur='all';pf='';$('mBrand').querySelectorAll('[data-mb]').forEach(x=>x.setAttribute('aria-pressed',x===b));seg();render();}));
+$('mQ').addEventListener('input',e=>{q=e.target.value.trim();render();});
+$('mP').addEventListener('change',e=>{pf=e.target.value;render();});
+$('mDl').addEventListener('click',()=>{const nm=cur==='all'?'전체':mOf(cur).label;window.__dl('몰별현황_'+bl[brand]+'_'+nm.replace(/[^\w가-힣]+/g,'_')+'_'+M.updated+'.csv',toCsv(data(cur)));});
+$('mDlAll').addEventListener('click',()=>{window.__dl('몰별현황_'+bl[brand]+'_전체_'+M.updated+'.csv',toCsv(data('all',false)));});
+seg();render();
+}
+</script>
+
+<!-- ===== 운영 기준 탭 데이터: 기본값은 이 OPS 블록에서 고칩니다 ===== -->
+<script>
+window.OPS={
+updated:'2026-12-29',
+rules:[
+ {b:'브레인에센스',m:'쿠팡',k:'다번들 가격',v:'1번들 제외, 다번들 판매가는 자사몰보다 3,000원 높게 등록하고 3,000원 쿠폰을 걸어 실제 판매가를 자사몰과 같게 맞춤'},
+ {b:'브레인에센스',m:'스마트스토어',k:'판매가',v:'자사몰과 같은 가격'},
+ {b:'비타바이브',m:'쿠팡',k:'다번들 가격',v:'1번들 제외, 다번들 판매가는 기준가보다 1,500원 높게 등록하고 1,500원 쿠폰을 걸어 실제 판매가를 기준가와 같게 맞춤'},
+ {b:'비타바이브',m:'쿠팡',k:'혈당필름 2개',v:'프로모션 진행 중(12/29), 기준가와 달라도 정상'},
+ {b:'브레인에센스',m:'G마켓·옥션, 11번가, 롯데온, 카카오',k:'판매가',v:'외부 몰은 자사몰 판매가보다 10% 높게 판매'},
+ {b:'비타바이브',m:'스마트스토어',k:'리뷰 적립금',v:'상품별 일반·포토 리뷰 적립금은 아래 표 기준 (12/30 새 기준, 스토어 설정은 1/4(월) 변경 예정)'},
+ {b:'비타바이브',m:'전 몰',k:'기준가',v:'자몽허니블랙티 기준가는 13,700원'},
+ {b:'브레인에센스',m:'전 몰',k:'기준가',v:'베르베린 1개 47,000 / 2개 89,300 / 3개 126,900 / 4개 159,800 / 5개 192,700원'},
+ {b:'비타바이브',m:'전 몰',k:'배송',v:'전 상품 무료배송, 물류비 주문당 3,000원은 원가에 포함'}
+],
+review:[
+ {n:'컬리케일',g:100,p:300},
+ {n:'작두콩차',g:200,p:500},
+ {n:'자몽허니블랙티',g:200,p:500},
+ {n:'유산균 (앳나인)',g:500,p:1000},
+ {n:'혈당필름',g:500,p:1000}
+]
+};
+</script>
+<script>
+{
+const O=window.OPS,K='ops27-edit';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base=()=>({rules:O.rules.map(r=>({...r})),review:O.review.map(r=>({...r}))});
+let dr=null;try{dr=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+if(dr&&!dr.rules)dr=null;
+let edit=false,st=base();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}dr=st;};
+const won=n=>Number(n).toLocaleString('ko-KR');
+const inp=(v,f,i,t,cls)=>'<input class="'+(cls||'')+'" data-f="'+f+'" data-i="'+i+'" type="'+(t||'text')+'" value="'+esc(v)+'" aria-label="'+f+'">';
+function draw(){
+  document.querySelectorAll('#tab-ops .editonly').forEach(x=>x.hidden=!edit);
+  $('oEdit').hidden=edit;
+  $('oUpd').textContent='등록 기준 '+O.updated.replace(/-/g,'.')+(edit?' · 수정 중':'');
+  $('oDraft').textContent=!edit&&dr?'이 브라우저에 아직 반영되지 않은 수정 초안이 있습니다.':'';
+  const R=edit?st:base();
+  $('oRules').innerHTML=R.rules.map((r,i)=>edit?'<tr><td>'+inp(r.b,'b',i)+'</td><td>'+inp(r.m,'m',i)+'</td><td>'+inp(r.k,'k',i)+'</td><td><textarea data-f="v" data-i="'+i+'" rows="2" aria-label="기준">'+esc(r.v)+'</textarea></td><td><button type="button" class="del" data-del="'+i+'">삭제</button></td></tr>':'<tr><td><b>'+esc(r.b)+'</b></td><td>'+esc(r.m)+'</td><td>'+esc(r.k)+'</td><td>'+esc(r.v)+'</td><td></td></tr>').join('');
+  $('oReview').innerHTML=R.review.map((r,i)=>edit?'<tr><td>'+inp(r.n,'rn',i)+'</td><td class="num">'+inp(r.g,'rg',i,'number','n')+'</td><td class="num">'+inp(r.p,'rp',i,'number','n')+'</td></tr>':'<tr><td><b>'+esc(r.n)+'</b></td><td class="num">'+won(r.g)+'원</td><td class="num">'+won(r.p)+'원</td></tr>').join('');
+}
+$('oEdit').addEventListener('click',()=>{edit=true;st=dr?JSON.parse(JSON.stringify(dr)):base();$('oMsg').textContent=dr?'이 브라우저의 초안을 불러왔습니다.':'';draw();});
+$('oDone').addEventListener('click',()=>{edit=false;$('oMsg').textContent='';draw();});
+$('tab-ops').addEventListener('input',e=>{if(!edit)return;const t=e.target,f=t.dataset.f,i=+t.dataset.i;if(!f)return;
+  if(f==='rn')st.review[i].n=t.value;else if(f==='rg')st.review[i].g=+t.value||0;else if(f==='rp')st.review[i].p=+t.value||0;else st.rules[i][f]=t.value;save();});
+$('oRules').addEventListener('click',e=>{const d=e.target.dataset&&e.target.dataset.del;if(!edit||d==null)return;st.rules.splice(+d,1);save();draw();});
+$('oAdd').addEventListener('click',()=>{st.rules.push({b:'',m:'',k:'',v:''});save();draw();});
+$('oReset').addEventListener('click',()=>{st=base();dr=null;try{localStorage.removeItem(K)}catch(e){}draw();$('oMsg').textContent='등록된 기준으로 되돌렸습니다.';});
+$('oCopy').addEventListener('click',()=>{
+  const txt='[운영 기준 수정]\n'+st.rules.map(r=>'- '+r.b+' / '+r.m+' / '+r.k+': '+r.v).join('\n')+'\n[스스 리뷰 적립금 일반/포토]\n'+st.review.map(r=>'- '+r.n+': '+r.g+'원 / '+r.p+'원').join('\n');
+  const done=()=>{$('oMsg').textContent='복사했습니다. 채팅에 붙여 주세요.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>{$('oMsg').textContent=txt});else $('oMsg').textContent=txt;
+});
+draw();
+}
+</script>
+
+</body>
+</html>
