@@ -19,7 +19,7 @@ const FIXED = [["type", "상거래유형"], ["use", "용도구분"], ["cat1", "�
 const NEED_FIXED = ["type", "use", "cat1", "cat2", "seller"];  // 변경양식 필수인데 파일에 없는 값
 
 const DEFAULTS = {
-  countries: [{name: "영국", prefixes: "TH-"}, {name: "미국", prefixes: "MAG_, MAVI_"}],
+  countries: [{name: "영국", prefixes: "TH-"}, {name: "미국", prefixes: "MAG_, MAVI_, GUM_"}],
   // 나라별 고정값. 비어 있는 칸만 이 값으로 채운다 (설정에서 바꾼 값이 우선)
   // 판매업체명은 구매대행(B)일 때 바이크앤코가 산 해외 판매처
   fixed: {"영국": {type: "B", use: "1", cat1: "해외직구", cat2: "건강기능식품", seller: "Time Health Ltd", agent: "주식회사 바이크앤코"},
@@ -29,11 +29,13 @@ const DEFAULTS = {
     {name: "쿠팡", site: "www.coupang.com", url: "https://www.coupang.com/vp/products/{코드}", broker: "", brokerNo: ""},
     {name: "아임웹", site: "www.brainessence.co.kr", url: "https://brainessence.co.kr/shop_view/?idx={코드}", broker: "", brokerNo: ""}
   ],
-  prices: {},  // 상품코드 → USD 단가
+  // 상품코드 → USD 단가 (사용자 12/30 전달 Net Value). TH-MC6은 아직 없음, SK(슬립칵테일)는 사방넷에서 낱개로 나뉘어 들어와 빼 둠
+  prices: {"MAG_KIDDO": 33.77, "GUM_ADU": 53.36, "MAG_T120": 21.90, "MAG_PRO": 48.70, "MAVI_Energy": 22.99, "TH-MAG": 20.59, "TH-BBP": 19.89,
+    "TH-PS": 16.17, "TH-LTAN": 17.18, "TH-APG": 20.21, "TH-GPC": 21.70, "TH-AG": 12.66, "TH-LUTEIN": 22.15, "TH-OMEGA3": 22.15, "TH-BLACKMACA": 18.64, "TH-NTC": 14.46},
   split: {maxPcs: 4, maxUsd: 150, days: 2, by: "order"},
   holidays: "2027-01-01, 2027-02-06, 2027-02-07, 2027-02-08, 2027-02-09, 2027-03-01, 2027-05-05, 2027-05-13, 2027-08-16, 2027-09-14, 2027-09-15, 2027-09-16, 2027-10-04, 2027-10-11, 2027-12-27"
 };
-const KNOWN_CODES = ["TH-MAG", "TH-BBP", "TH-LTAN", "TH-PS", "TH-APG", "TH-GPC", "TH-NMNH", "TH-RVT", "TH-LUTEIN", "TH-OMEGA3", "TH-BLACKMACA", "TH-AG", "TH-NTC",
+const KNOWN_CODES = ["TH-MAG", "TH-BBP", "TH-LTAN", "TH-PS", "TH-APG", "TH-GPC", "TH-NMNH", "TH-RVT", "TH-LUTEIN", "TH-OMEGA3", "TH-BLACKMACA", "TH-AG", "TH-NTC", "TH-MC6", "GUM_ADU",
   "MAG_T120", "MAG_PRO", "MAG_KIDDO", "MAG_IRON", "MAVI_Energy"];
 
 // ---------- 작은 도구 ----------
@@ -69,7 +71,7 @@ function merge(saved) {
     s.fixed[c] = {...(s.fixed[c] || {})};
     for (const [k, x] of Object.entries(v || {})) if (str(x)) s.fixed[c][k] = x;
   }
-  s.prices = saved.prices || {};
+  s.prices = {...s.prices, ...(saved.prices || {})};
   s.split = {...s.split, ...(saved.split || {})};
   return s;
 }
