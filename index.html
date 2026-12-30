@@ -28,6 +28,9 @@ th{border-top:0;color:var(--sub);font-size:13px}
 .full{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
 .tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:#fdf0d5;color:#8a5300}.tag.info{background:#e3edfb;color:#1d4f91}.tag.ok{background:#e5f2ea;color:#22694a}.tag.na{background:#eceeec;color:var(--sub)}
+#order button,.filebtn{font:inherit;font-size:14px;padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-block}
+#order button.main{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}.filebtn input{display:none}.ordbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{overflow-x:auto}.tabs a{white-space:nowrap}#order details{margin-top:24px}#order summary{cursor:pointer;padding:8px 0}#order td input{width:100%;min-width:7em}
 tr:has(.tag.bad) td{background:#fdf5f4}td{font-variant-numeric:tabular-nums}.nowrap{white-space:nowrap}.tip{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 </style>
 </head>
@@ -38,9 +41,10 @@ tr:has(.tag.bad) td{background:#fdf5f4}td{font-variant-numeric:tabular-nums}.now
 <div id="app" hidden>
 <div id="top" class="sub">불러오는 중…</div>
 <div id="tiles" class="tiles"></div>
-<nav class="tabs"><a href="#ship">배송</a><a href="#stock">재고</a><a href="#aci">ACI 재고·출고</a><a href="#guide">업데이트 기준</a></nav>
-<section id="ship"></section><section id="stock"></section><section id="aci"></section><section id="guide"></section>
+<nav class="tabs"><a href="#ship">배송</a><a href="#stock">재고</a><a href="#aci">ACI 재고·출고</a><a href="#guide">업데이트 기준</a><a href="#order">해외 발주 변환</a></nav>
+<section id="ship"></section><section id="stock"></section><section id="aci"></section><section id="guide"></section><section id="order"></section>
 </div></main>
+<script src="order.js?v=2"></script>
 <script>
 const URL_ = "https://jbhscwsqaxzkafshpkfh.supabase.co", KEY = "sb_publishable_BysSZZaQRBpoUNykAKSp8g_31FjS3Zk";
 
@@ -65,6 +69,7 @@ async function token(type, body) {
 }
 function signOut() {
   session = null; localStorage.removeItem(SKEY);
+  window.orderTab?.clear();
   for (const id of ["ship", "stock", "aci", "guide", "tiles", "top"]) document.getElementById(id).innerHTML = "";
   document.getElementById("app").hidden = document.getElementById("logout").hidden = document.getElementById("refresh").hidden = true;
   document.getElementById("login").hidden = false;
@@ -295,7 +300,7 @@ function guide(list) {
 }
 
 function tab() {
-  const h = location.hash.slice(1).split("-")[0], id = ["stock", "aci", "guide"].includes(h) ? h : "ship";
+  const h = location.hash.slice(1).split("-")[0], id = ["stock", "aci", "guide", "order"].includes(h) ? h : "ship";
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.hash === "#" + id));
 }
@@ -322,6 +327,8 @@ const show = b => {
   $("aci").innerHTML = aci(a, b.aci_counts?.data || {}) + (a ? countForm(a, b.aci_counts?.data || {}) : "");
   $("guide").innerHTML = guide(b.inventory?.data.guide);
   if (a) tiles.push(["ACI 배송 이슈", a.flatMap(p => p.issues || []).length, "aci-ship"]);
+  const splitDue = window.orderTab?.dueCount() || 0;
+  if (splitDue) tiles.push(["분할출고 오늘 대상", splitDue, "order-queue"]);
   if (a) tiles.push(["ACI 재고 주의", a.flatMap(p => p.rows).filter(needsCheck).length, "aci-alert"]);
   $("tiles").innerHTML = tiles.map(([l, n, a]) => "<a class='tile" + (n ? " hot" : "") + "' href='#" + a + "'><b>" + n + "</b>" + l + "</a>").join("");
   const last = Math.max(...[b.delivery, b.inventory].filter(Boolean).map(x => new Date(x.at)));
@@ -343,6 +350,7 @@ $("stock").addEventListener("submit", saveExpiry);
 async function start() {
   $("login").hidden = true;
   $("app").hidden = $("logout").hidden = $("refresh").hidden = false;
+  window.orderTab?.init($("order"));
   await refresh(); go();
 }
 $("login").addEventListener("submit", async e => {
