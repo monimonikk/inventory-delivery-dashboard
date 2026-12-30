@@ -201,7 +201,7 @@ if (typeof module !== "undefined") module.exports = api;
 if (typeof document === "undefined") return;
 
 // ---------- 4. 화면 ----------
-const SET_KEY = "order-settings", Q_KEY = "order-split-queue";
+const SET_KEY = "order-settings", Q_KEY = "order-split-queue", TEST_KEY = "order-test";
 const XLSX_SRC = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -209,6 +209,8 @@ const kst = () => new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Seoul"
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 let settings = merge(load(SET_KEY, null)), queue = load(Q_KEY, []), parsed = null, result = null, el = null;
 const saveQueue = () => localStorage.setItem(Q_KEY, JSON.stringify(queue));
+// 테스트 모드: 결과는 보고 받을 수 있지만 대기 목록에는 아무것도 저장하지 않는다 (처음엔 켜져 있음)
+const testing = () => localStorage.getItem(TEST_KEY) !== "off";
 let xlsxP = null;
 const xlsx = () => root.XLSX ? Promise.resolve(root.XLSX) : xlsxP || (xlsxP = new Promise((ok, no) => {
   const s = document.createElement("script");
@@ -243,7 +245,10 @@ function render() {
   el.innerHTML = "<h3>해외구매대행 발주 변환</h3><p class='sub'>사방넷 주문서확인처리 파일을 넣으면 국가별 변경양식(.xls)과 배대지 발주 파일에 붙일 줄이 나와요. " +
     "고객 정보는 이 브라우저 안에서만 변환하고 어디에도 올리지 않아요.</p>" +
     "<p class='ordbar'><label>출고일 <input type='date' id='ordDate' value='" + esc(($("ordDate") || {}).value || kst()) + "'></label> " +
-    "<label class='filebtn'>사방넷 파일 선택<input type='file' id='ordFile' accept='.xlsx,.xls'></label> <span id='ordMsg' class='sub'></span></p>" +
+    "<label class='filebtn'>사방넷 파일 선택<input type='file' id='ordFile' accept='.xlsx,.xls'></label> " +
+    "<label><input type='checkbox' id='ordTest'" + (testing() ? " checked" : "") + "> 테스트 (대기 목록에 저장 안 함)</label> " +
+    btn("reset", "테스트 데이터 초기화") + " <span id='ordMsg' class='sub'></span></p>" +
+    (testing() ? "<div class='err'>테스트 중이에요. 받은 파일 이름 앞에 '테스트_'가 붙고, 분할 대기 건은 저장되지 않아요. 실제로 쓸 때 체크를 끄세요.</div>" : "") +
     "<div id='ordResult'></div><h3 id='order-queue'>분할출고 대기 목록</h3><div id='ordQueue'></div>" +
     "<details id='ordSet'><summary><b>설정</b> <span class='sub'>USD 단가 · 국가별 고정값 · 몰별 구입사이트와 URL · 분할 기준</span></summary><div id='ordSetBody'></div></details>";
   renderResult(); renderQueue(); renderSettings();
@@ -269,7 +274,8 @@ function renderResult() {
     "<div class='tile" + (result.issues.length ? " hot" : "") + "'><b>" + result.issues.length + "</b>확인 필요</div></div>";
   h += "<p class='ordbar'>" + by.map(x => btn("dl-t-" + x.name, x.name + " 변경양식 받기") + " " + btn("cp-b-" + x.name, x.name + " 배대지 줄 복사")).join(" ") +
     " " + btn("dl-b", "배대지 붙여넣기 파일 받기") + " <span id='ordDone' class='sub'></span></p>" +
-    "<p class='sub'>파일을 받으면 오늘 대기로 넘긴 건이 아래 대기 목록에 저장되고, 대기에서 나간 건은 출고됨으로 바뀌어요. 같은 날 다시 변환해도 겹치지 않아요.</p>";
+    "<p class='sub'>" + (testing() ? "테스트 중이라 파일을 받아도 대기 목록은 바뀌지 않아요." :
+    "파일을 받으면 오늘 대기로 넘긴 건이 아래 대기 목록에 저장되고, 대기에서 나간 건은 출고됨으로 바뀌어요. 같은 날 다시 변환해도 겹치지 않아요.") + "</p>";
   if (result.issues.length) h += "<h3>확인 필요 · " + result.issues.length + "건</h3>" +
     tbl(["몰", "주문번호", "수취인", "상품코드", "내용"], result.issues.map(i => [i.line?.mall || "-", i.line?.orderNo || "-", i.line?.name || "-", i.line?.model || "-", i.text]));
   for (const x of by) h += "<h3>" + esc(x.name) + " · 오늘 출고 " + x.ps.length + "건</h3>" +
@@ -352,6 +358,7 @@ function download(name, blob) {
 }
 // 파일을 받은 순간 대기 목록에 반영 (같은 날 다시 해도 같은 건은 덮어씀)
 function commit() {
+  if (testing()) return;
   const day = result.day;
   for (const p of result.held) { const q = {...p}; delete q.fromQueue; queue = queue.filter(x => x.id !== q.id); queue.push(q); }
   for (const d of result.due) { const q = queue.find(x => x.id === d.id); if (q) q.releasedOn = day; }
@@ -369,20 +376,24 @@ async function act(a) {
         const ps = result.today.filter(p => p.country === c.name);
         if (ps.length) X.utils.book_append_sheet(wb, sheet([B_HEAD, ...baedajiRows(ps, settings, result.day)]), c.name);
       }
-      X.writeFile(wb, "배대지_붙여넣기_" + day + ".xlsx");
+      X.writeFile(wb, (testing() ? "테스트_" : "") + "배대지_붙여넣기_" + day + ".xlsx");
     } else {
       const c = a.slice(5), wb = X.utils.book_new();
       X.utils.book_append_sheet(wb, sheet([T_HEAD, ...templateRows(result.today.filter(p => p.country === c), settings)]), "2");
-      X.writeFile(wb, "변경양식_" + c + "_" + day + ".xls", {bookType: "xls"});
+      X.writeFile(wb, (testing() ? "테스트_" : "") + "변경양식_" + c + "_" + day + ".xls", {bookType: "xls"});
     }
     commit(); done("받았어요.");
   } else if (a.startsWith("cp-b-")) {
     const c = a.slice(5);
     await navigator.clipboard.writeText(tsv(baedajiRows(result.today.filter(p => p.country === c), settings, result.day)));
-    commit(); done(c + " 줄을 복사했어요. 배대지 파일 " + c + " 시트 '정산' 칸에 붙여넣으세요.");
+    commit(); done(c + " 줄을 복사했어요." + (testing() ? " (테스트)" : " 배대지 파일 " + c + " 시트 '정산' 칸에 붙여넣으세요."));
   } else if (a.startsWith("del-")) {
     const id = a.slice(4), q = queue.find(x => x.id === id);
     if (q && confirm(q.orderNo + " 대기 건을 목록에서 지울까요?")) { queue = queue.filter(x => x.id !== id); saveQueue(); run(); renderResult(); renderQueue(); }
+  } else if (a === "reset") {
+    if (!confirm("분할출고 대기 목록과 지금 올린 파일 결과를 모두 지울까요? 설정(단가·고정값)은 그대로 남아요.")) return;
+    localStorage.removeItem(Q_KEY); queue = []; parsed = result = null; render();
+    $("ordMsg").textContent = "테스트 데이터를 지웠어요.";
   } else if (a === "q-export") {
     download("분할출고_대기목록_" + kst().replace(/-/g, "") + ".json", new Blob([JSON.stringify(queue)], {type: "application/json"}));
   } else if (a === "set-export") {
@@ -432,6 +443,7 @@ root.orderTab = {
       else if (e.target.id === "ordQIn") readFile(e.target, "queue");
       else if (e.target.id === "ordSIn") readFile(e.target, "settings");
       else if (e.target.id === "ordDate") { run(); renderResult(); renderQueue(); }
+      else if (e.target.id === "ordTest") { localStorage.setItem(TEST_KEY, e.target.checked ? "on" : "off"); const d = $("ordDate").value; render(); $("ordDate").value = d; renderResult(); }
     });
   },
   clear() { parsed = result = null; if (el) el.innerHTML = ""; },
