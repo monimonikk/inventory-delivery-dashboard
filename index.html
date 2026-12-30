@@ -20,6 +20,7 @@ input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8
 .tabs{display:flex;gap:4px;margin-top:24px;border-bottom:1px solid var(--line)}
 .tabs a{padding:9px 18px;color:var(--sub);text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
 .tabs a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs a.mini{margin-left:auto;align-self:center;padding:4px 6px;font-size:13px;font-weight:400;text-decoration:underline;text-underline-offset:3px;border-bottom:0}
 .sort th{cursor:pointer;user-select:none;white-space:nowrap}.sort th::after{content:' ↕';opacity:.45}.sort th[data-dir=asc]::after{content:' ▲';opacity:1}.sort th[data-dir=desc]::after{content:' ▼';opacity:1}
 select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
@@ -41,7 +42,7 @@ tr:has(.tag.bad) td{background:#fdf5f4}td{font-variant-numeric:tabular-nums}.now
 <div id="app" hidden>
 <div id="top" class="sub">불러오는 중…</div>
 <div id="tiles" class="tiles"></div>
-<nav class="tabs"><a href="#ship">배송</a><a href="#stock">재고</a><a href="#aci">ACI 재고·출고</a><a href="#guide">업데이트 기준</a><a href="#order">해외 발주 변환</a></nav>
+<nav class="tabs"><a href="#ship">배송</a><a href="#stock">재고</a><a href="#aci">ACI 재고·출고</a><a href="#order">해외 발주 변환</a><a href="#guide" class="mini">업데이트 기준</a></nav>
 <section id="ship"></section><section id="stock"></section><section id="aci"></section><section id="guide"></section><section id="order"></section>
 </div></main>
 <script src="order.js?v=2"></script>
