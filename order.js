@@ -21,9 +21,9 @@ const NEED_FIXED = ["type", "use", "cat1", "cat2", "seller"];  // 변경양식 �
 const DEFAULTS = {
   countries: [{name: "영국", prefixes: "TH-"}, {name: "미국", prefixes: "MAG_, MAVI_"}],
   // 나라별 고정값. 비어 있는 칸만 이 값으로 채운다 (설정에서 바꾼 값이 우선)
-  // 판매업체명은 구매대행(B)일 때 '바이크앤코가 산 판매처'라 확인 전까지 비워 둔다
-  fixed: {"영국": {type: "B", use: "1", cat1: "해외직구", cat2: "식품", agent: "주식회사 바이크앤코"},
-          "미국": {type: "B", use: "1", cat1: "해외직구", cat2: "식품", agent: "주식회사 바이크앤코"}},
+  // 판매업체명은 구매대행(B)일 때 바이크앤코가 산 해외 판매처
+  fixed: {"영국": {type: "B", use: "1", cat1: "해외직구", cat2: "건강기능식품", seller: "Time Health Ltd", agent: "주식회사 바이크앤코"},
+          "미국": {type: "B", use: "1", cat1: "해외직구", cat2: "건강기능식품", seller: "Magceutics LLC", agent: "주식회사 바이크앤코"}},
   malls: [
     {name: "스마트스토어", site: "smartstore.naver.com", url: "https://smartstore.naver.com/brainessence/products/{코드}", broker: "", brokerNo: ""},
     {name: "쿠팡", site: "www.coupang.com", url: "https://www.coupang.com/vp/products/{코드}", broker: "", brokerNo: ""},
