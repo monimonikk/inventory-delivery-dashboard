@@ -27,7 +27,11 @@ const DEFAULTS = {
   malls: [
     {name: "스마트스토어", site: "smartstore.naver.com", url: "https://smartstore.naver.com/brainessence/products/{코드}", broker: "", brokerNo: ""},
     {name: "쿠팡", site: "www.coupang.com", url: "https://www.coupang.com/vp/products/{코드}", broker: "", brokerNo: ""},
-    {name: "아임웹", site: "www.brainessence.co.kr", url: "https://brainessence.co.kr/shop_view/?idx={코드}", broker: "", brokerNo: ""}
+    {name: "아임웹", site: "www.brainessence.co.kr", url: "https://brainessence.co.kr/shop_view/?idx={코드}", broker: "", brokerNo: ""},
+    {name: "ESM지마켓, G마켓, 지마켓", site: "www.gmarket.co.kr", url: "https://item.gmarket.co.kr/Item?goodscode={코드}", broker: "", brokerNo: "", links: "gm"},
+    {name: "ESM옥션, 옥션", site: "www.auction.co.kr", url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno={코드}", broker: "", brokerNo: "", links: "au"},
+    {name: "11번가", site: "www.11st.co.kr", url: "https://www.11st.co.kr/products/{코드}", broker: "", brokerNo: "", links: "st"},
+    {name: "롯데온", site: "www.lotteon.com", url: "https://www.lotteon.com/p/product/{코드}", broker: "", brokerNo: "", links: "lo"}
   ],
   // 상품코드 → USD 단가 (사용자 12/30 전달 Net Value). TH-MC6은 아직 없음, SK(슬립칵테일)는 사방넷에서 낱개로 나뉘어 들어와 빼 둠
   prices: {"MAG_KIDDO": 33.77, "GUM_ADU": 53.36, "MAG_T120": 21.90, "MAG_PRO": 48.70, "MAVI_Energy": 22.99, "TH-MAG": 20.59, "TH-BBP": 19.89,
@@ -35,6 +39,10 @@ const DEFAULTS = {
   split: {maxPcs: 4, maxUsd: 150, days: 2, by: "order"},
   holidays: "2027-01-01, 2027-02-06, 2027-02-07, 2027-02-08, 2027-02-09, 2027-03-01, 2027-05-05, 2027-05-13, 2027-08-16, 2027-09-14, 2027-09-15, 2027-09-16, 2027-10-04, 2027-10-11, 2027-12-27"
 };
+// 몰별 상품번호 → 판매 페이지 (프로모션 대시보드 몰별 현황에서 복사, 12/30 기준). 마스터상품번호·전시상품번호 등 어느 번호로 와도 찾는다
+const LINK_PRE = {gm: "https://item.gmarket.co.kr/Item?goodscode=", au: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=",
+  st: "https://www.11st.co.kr/products/", lo: "https://www.lotteon.com/p/product/"};
+const LINKS = {"st":{"9754925939":"9754925939","9712696615":"9712696615","9512794078":"9512794078","9429516515":"9429516515","13138479":"9429516515","9429515747":"9429515747","9429514459":"9429514459","9429513046":"9429513046","9429507573":"9429507573","13138478":"9429507573","9429506863":"9429506863","9429506211":"9429506211","9429493405":"9429493405","9362748949":"9362748949","13021616":"9362748949","9362748189":"9362748189","9362747389":"9362747389","9362746016":"9362746016","9362695832":"9362695832","13021586":"9362695832","9362689515":"9362689515","9362684596":"9362684596","9362680503":"9362680503","9362625162":"9362625162"},"lo":{"LO2805154333":"LO2805154333","LO2621090629":"LO2621090629","LO2221888189":"LO2221888189","LO2221883134":"LO2221883134"},"gm":{"6669053876":"4905230591","4905230591":"4905230591","6669053014":"4905230194","4905230194":"4905230194","6669051055":"4905229549","4905229549":"4905229549","6669042452":"4905225221","4905225221":"4905225221","6638890428":"4890386393","4890386393":"4890386393","6638872398":"4890377379","4890377379":"4890377379","6540821980":"4841027850","4841027850":"4841027850","6540821033":"4841027389","4841027389":"4841027389","6540819804":"4841026700","4841026700":"4841026700","6540799518":"4841015094","4841015094":"4841015094","6540791436":"4841009982","4841009982":"4841009982","6540785997":"4841006399","4841006399":"4841006399","6540783868":"4841005268","4841005268":"4841005268","6540675837":"4840944956","4840944956":"4840944956","6540670910":"4840942623","4840942623":"4840942623","6297903386":"4723371747","4723371747":"4723371747","6297855948":"4723347644","4723347644":"4723347644","6297852879":"4723346206","4723346206":"4723346206","6230215820":"4690762028","4690762028":"4690762028","6230212950":"4690760286","4690760286":"4690760286","6230211664":"4690759566","4690759566":"4690759566","6230207620":"4690757635","4690757635":"4690757635","6214222380":"4682846181","4682846181":"4682846181","3883227714":"3645139694","3645139694":"3645139694"},"au":{"6669053876":"F713266681","F713266681":"F713266681","6669053014":"F713266106","F713266106":"F713266106","6669051055":"F713264695","F713264695":"F713264695","6669042452":"F713259639","F713259639":"F713259639","6638890428":"F698571273","F698571273":"F698571273","6638872398":"F698561904","F698561904":"F698561904","6540821980":"F648318131","F648318131":"F648318131","6540821033":"F648317870","F648317870":"F648317870","6540819804":"F648317419","F648317419":"F648317419","6540799518":"F648309850","F648309850":"F648309850","6540791436":"F648307239","F648307239":"F648307239","6540785997":"F648304416","F648304416":"F648304416","6540783868":"F648303491","F648303491":"F648303491","6540675837":"F648259516","F648259516":"F648259516","6540670910":"F648257056","F648257056":"F648257056","6297903386":"F530385439","F530385439":"F530385439","6297855948":"F530363293","F530363293":"F530363293","6297854569":"F530362634","F530362634":"F530362634","6297852879":"F530361779","F530361779":"F530361779","6297711855":"F530299012","F530299012":"F530299012","6297694608":"F530291370","F530291370":"F530291370","6230215820":"F496648354","F496648354":"F496648354","6230212950":"F496647276","F496647276":"F496647276","6230211664":"F496646619","F496646619":"F496646619","6230207620":"F496644601","F496644601":"F496644601","6214222380":"F489123138","F489123138":"F489123138"}};
 const KNOWN_CODES = ["TH-MAG", "TH-BBP", "TH-LTAN", "TH-PS", "TH-APG", "TH-GPC", "TH-NMNH", "TH-RVT", "TH-LUTEIN", "TH-OMEGA3", "TH-BLACKMACA", "TH-AG", "TH-NTC", "TH-MC6", "GUM_ADU",
   "MAG_T120", "MAG_PRO", "MAG_KIDDO", "MAG_IRON", "MAVI_Energy"];
 
@@ -61,12 +69,25 @@ function addBizDays(day, n, holidays) {
   return ymd(d);
 }
 const md = day => Number(day.slice(5, 7)) + "/" + Number(day.slice(8, 10));
+const names = v => str(v).split(/\s*,\s*/).filter(Boolean);
+const findMall = (settings, name) => settings.malls.find(m => names(m.name).includes(name));
+// 판매 페이지: 몰 상품 목록에 있으면 그 주소, 없으면 URL 규칙으로 만든다
+function pageUrl(m, code) {
+  if (!m || !code) return "";
+  const hit = m.links && LINKS[m.links] && LINKS[m.links][code];
+  if (hit) return LINK_PRE[m.links] + hit;
+  return str(m.url) ? str(m.url).replace("{코드}", code) : "";
+}
 const holidaySet = s => new Set(str(s).split(/[\s,]+/).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)));
 
 function merge(saved) {
   const s = JSON.parse(JSON.stringify(DEFAULTS));
   if (!saved) return s;
-  for (const k of ["countries", "malls", "holidays"]) if (saved[k] != null) s[k] = saved[k];
+  for (const k of ["countries", "holidays"]) if (saved[k] != null) s[k] = saved[k];
+  if (Array.isArray(saved.malls)) {  // 저장된 몰은 그대로, 새로 생긴 기본 몰만 덧붙인다
+    const have = new Set(saved.malls.flatMap(m => names(m.name)));
+    s.malls = [...saved.malls, ...s.malls.filter(m => !names(m.name).some(n => have.has(n)))];
+  }
   for (const [c, v] of Object.entries(saved.fixed || {})) {
     s.fixed[c] = {...(s.fixed[c] || {})};
     for (const [k, x] of Object.entries(v || {})) if (str(x)) s.fixed[c][k] = x;
@@ -130,7 +151,7 @@ function convert(lines, settings, shipDate, queue) {
   const S = settings.split, prices = settings.prices, hol = holidaySet(settings.holidays);
   const issues = [], seen = new Set();
   const issue = (l, text) => { const k = (l ? l.orderNo + l.model : "") + text; if (!seen.has(k)) { seen.add(k); issues.push({line: l, text}); } };
-  const mallOf = name => settings.malls.find(m => str(m.name) === name);
+  const mallOf = name => findMall(settings, name);
   for (const c of settings.countries) {
     const f = settings.fixed[c.name] || {}, empty = NEED_FIXED.filter(k => !str(f[k])).map(k => FIXED.find(x => x[0] === k)[1]);
     if (empty.length && lines.some(l => l.country === c.name)) issue(null, c.name + " 고정값이 비어 있어요: " + empty.join(", ") + " (설정에서 입력)");
@@ -140,7 +161,9 @@ function convert(lines, settings, shipDate, queue) {
     if (!l.pcc) issue(l, "개인통관고유부호가 없어요");
     else if (!/^[PO]\d{12}$/.test(l.pcc)) issue(l, "개인통관고유부호 형식 확인 (" + l.pcc.length + "자리)");
     if (!(Number(prices[l.model]) > 0)) issue(null, "USD 단가가 없어요: " + l.model + " (설정에서 입력, 그 전까지는 금액 기준 분할을 못 해요)");
-    if (!mallOf(l.mall)) issue(null, "몰 설정이 없어요: " + l.mall + " (구입사이트·URL이 비어요)");
+    const m = mallOf(l.mall);
+    if (!m) issue(l, "몰 설정이 없어요: " + l.mall + " (구입사이트·URL이 비어요)");
+    else if (m.links && l.code && !(LINKS[m.links] || {})[l.code]) issue(l, "상품 목록에 없는 " + l.mall + " 상품번호 " + l.code + "라 URL을 규칙으로 만들었어요 (확인)");
     if (!l.pcs) issue(l, "수량이 0이에요");
     if (l.eaMissing) issue(l, "EA(확정)이 비어 수량 " + l.pcs + "개로 넣었어요");
     if (l.addr.length > 100) issue(l, "주소가 100자를 넘어요");
@@ -207,11 +230,11 @@ function templateRows(parcels, settings) {
     const f = settings.fixed[p.country] || {};
     p.lines.forEach((l, li) => {
       const i = pi + li;  // 묶음 안 첫 줄만 앞 칸을 채움
-      const m = settings.malls.find(m => str(m.name) === l.mall) || {}, price = Number(settings.prices[l.model]) || 0;
+      const m = findMall(settings, l.mall) || {}, price = Number(settings.prices[l.model]) || 0;
       const head = i ? Array(21).fill("") : [l.orderDate.replace(/-/g, ""), p.orderNo, l.buyer, "", l.name, l.phone, l.phone, l.zip, l.addr, "", l.pcc, l.memo,
         str(m.site), str(f.type), str(f.use), str(m.broker), str(m.brokerNo), str(f.agent), str(f.agentNo), str(f.fwd), str(f.fwdNo)];
       rows.push([...head, l.model, l.option, l.pcs, price || "", price ? round(price * l.pcs, 2) : "", l.itemNo, String(li + 1), l.pccCode || "", l.orderedAt,
-        str(m.url) && l.code ? str(m.url).replace("{코드}", l.code) : "", str(f.cat1), str(f.cat2), str(f.seller), str(f.sellerNo), str(f.sellerId)]);
+        pageUrl(m, l.code), str(f.cat1), str(f.cat2), str(f.seller), str(f.sellerNo), str(f.sellerId)]);
     });
   });
   return rows;
@@ -219,7 +242,7 @@ function templateRows(parcels, settings) {
 function baedajiRows(parcels, settings, shipDate) {
   const rows = [];
   for (const p of parcels) p.lines.forEach((l, i) => {
-    const m = settings.malls.find(m => str(m.name) === l.mall) || {};
+    const m = findMall(settings, l.mall) || {};
     const who = i ? Array(9).fill("") : [p.orderNo, l.name, l.phone, l.phone, l.zipRaw, l.addr, "", l.pcc, l.memo];
     rows.push(["", l.mall, l.orderDate, l.sabang, i ? "" : shipDate, ...who, str(m.site), l.model, l.option, l.pcs, l.pcs, "", "", p.first ? l.invoice : "", "", p.note, ""]);
   });
@@ -361,7 +384,7 @@ function renderSettings() {
     "<tr><td>상품코드 시작</td>" + s.countries.map((c, i) => "<td>" + inp("country." + i, c.prefixes) + "</td>").join("") + "</tr>" +
     FIXED.map(([k, label]) => "<tr><td>" + esc(label) + (NEED_FIXED.includes(k) ? " *" : "") + "</td>" + cs.map(c => "<td>" + inp("fixed." + c + "." + k, (s.fixed[c] || {})[k]) + "</td>").join("") + "</tr>").join("") +
     "</table></div><p class='sub'>* 변경양식 필수 칸이에요. 상거래유형은 A·B·C 중 하나예요.</p>";
-  h += "<h3>몰별 구입사이트·판매페이지</h3><p class='sub'>URL의 {코드} 자리에 사방넷의 상품코드(쇼핑몰)가 들어가요. 스마트스토어는 상품번호, 쿠팡은 노출상품ID, 아임웹은 상품 idx예요.</p>" +
+  h += "<h3>몰별 구입사이트·판매페이지</h3><p class='sub'>쇼핑몰명은 사방넷에 나오는 이름이고, 쉼표로 여러 이름을 적을 수 있어요. URL의 {코드} 자리에 사방넷의 상품코드(쇼핑몰)가 들어가요. G마켓·옥션·11번가·롯데온은 프로모션 대시보드의 상품 목록에 있는 번호면 그 상품 페이지를 그대로 써요.</p>" +
     "<div class='wrap'><table><tr><th>사방넷 쇼핑몰명</th><th>구입사이트</th><th>판매페이지 URL</th><th>판매중개업체명</th><th>등록부호</th></tr>" +
     s.malls.map((m, i) => "<tr>" + ["name", "site", "url", "broker", "brokerNo"].map(k => "<td>" + inp("mall." + i + "." + k, m[k], k === "url" ? "26em" : "") + "</td>").join("") + "</tr>").join("") +
     "</table></div><p class='ordbar'>" + btn("mall-add", "몰 추가") + "</p>";
