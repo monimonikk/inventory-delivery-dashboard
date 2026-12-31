@@ -150,7 +150,7 @@ function convert(lines, settings, shipDate, queue) {
   if (S.by !== "person") {
     const by = new Map();
     for (const l of lines) if (l.pcc) { const k = l.country + l.pcc; by.set(k, (by.get(k) || new Set()).add(l.orderNo)); }
-    for (const l of lines) if (l.pcc && by.get(l.country + l.pcc).size > 1) issue(l, "같은 통관번호로 주문이 " + by.get(l.country + l.pcc).size + "건 있어요 (합산 확인)");
+    for (const l of lines) if (l.pcc && by.get(l.country + l.pcc).size > 1) issue(l, "같은 통관번호로 주문이 " + by.get(l.country + l.pcc).size + "건이라 변경양식에서 합배송으로 묶여요");
   }
   // 묶음: 주문 기준이면 나라+주문번호, 사람 기준이면 나라+통관번호
   const groups = new Map();
@@ -160,7 +160,7 @@ function convert(lines, settings, shipDate, queue) {
   }
   const parcels = [];
   for (const g of groups.values()) {
-    const boxes = pack(g, S, prices), split = boxes.length > 1, count = new Map(), shipped = new Set();
+    const boxes = pack(g, S, prices), split = boxes.length > 1, count = new Map(), shipped = new Set(), made = [];
     boxes.forEach((b, i) => {
       const release = i ? addBizDays(shipDate, S.days * i, hol) : shipDate;
       if (b.usd >= S.maxUsd) issue([...b.items.keys()][0], "1개만으로도 " + S.maxUsd + " USD 이상이에요");
@@ -171,30 +171,49 @@ function convert(lines, settings, shipDate, queue) {
       }
       for (const [no, ls] of byOrder) {
         const n = count.get(no) || 0; count.set(no, n + 1);
-        parcels.push({id: ls[0].country + "|" + no + (n ? "-" + n : ""), country: ls[0].country, orderNo: no + (n ? "-" + n : ""), base: no, part: n,
-          release, note: split ? "분할출고" + (i + 1) + "(" + md(release) + ")" : "", lines: ls, first: n === 0});
+        made.push({country: ls[0].country, base: no, part: n, release, note: split ? "분할출고" + (i + 1) + "(" + md(release) + ")" : "", lines: ls, first: n === 0});
       }
     });
+    // 나뉜 주문은 주문번호에 _1, _2 … (ACI가 같은 주문번호를 받지 않음). 안 나뉜 주문은 그대로
+    for (const p of made) {
+      const no = count.get(p.base) > 1 ? p.base + "_" + (p.part + 1) : p.base;
+      parcels.push({...p, id: p.country + "|" + no, orderNo: no});
+    }
   }
   const today = parcels.filter(p => p.release <= shipDate);
   const held = parcels.filter(p => p.release > shipDate);
   const due = (queue || []).filter(q => q.release <= shipDate && (!q.releasedOn || q.releasedOn === shipDate) && !today.some(p => p.id === q.id));
-  return {today: [...today, ...due.map(q => ({...q, fromQueue: true}))], held, due, issues};
+  const out = [...today, ...due.map(q => ({...q, fromQueue: true}))];
+  // 오늘 같은 사람에게 가는 주문이 여럿이면 합배송: 합계가 분할 기준을 넘으면 알림
+  for (const ps of mates(out).values()) if (ps.length > 1) {
+    const ls = ps.flatMap(p => p.lines), pcs = ls.reduce((a, l) => a + l.pcs, 0), usd = ls.reduce((a, l) => a + (Number(prices[l.model]) || 0) * l.pcs, 0);
+    if (pcs > S.maxPcs || usd >= S.maxUsd) issue(ls[0], "합배송 " + ps.length + "건 합계 " + pcs + "개, " + round(usd, 2) + " USD로 분할 기준을 넘어요");
+  }
+  return {today: out, held, due, issues};
 }
 
 // ---------- 3. 출력 줄 만들기 ----------
+// 합배송 묶음: 같은 나라·수취인·통관번호·주소
+function mates(parcels) {
+  const g = new Map();
+  for (const p of parcels) { const l = p.lines[0], k = [p.country, l.name, l.pcc, l.addr].join("|"); g.set(k, [...(g.get(k) || []), p]); }
+  return g;
+}
+// 변경양식: 이름순으로 정렬해 합배송 건을 위아래로 붙이고, 둘째 줄부터는 상품코드 칸부터만 채운다
 function templateRows(parcels, settings) {
   const rows = [];
-  for (const p of parcels) {
+  const groups = [...mates(parcels).values()].sort((a, b) => a[0].lines[0].name.localeCompare(b[0].lines[0].name, "ko"));
+  for (const ps of groups) ps.forEach((p, pi) => {
     const f = settings.fixed[p.country] || {};
-    p.lines.forEach((l, i) => {
+    p.lines.forEach((l, li) => {
+      const i = pi + li;  // 묶음 안 첫 줄만 앞 칸을 채움
       const m = settings.malls.find(m => str(m.name) === l.mall) || {}, price = Number(settings.prices[l.model]) || 0;
       const head = i ? Array(21).fill("") : [l.orderDate.replace(/-/g, ""), p.orderNo, l.buyer, "", l.name, l.phone, l.phone, l.zip, l.addr, "", l.pcc, l.memo,
         str(m.site), str(f.type), str(f.use), str(m.broker), str(m.brokerNo), str(f.agent), str(f.agentNo), str(f.fwd), str(f.fwdNo)];
-      rows.push([...head, l.model, l.option, l.pcs, price || "", price ? round(price * l.pcs, 2) : "", l.itemNo, String(i + 1), l.pccCode || "", l.orderedAt,
+      rows.push([...head, l.model, l.option, l.pcs, price || "", price ? round(price * l.pcs, 2) : "", l.itemNo, String(li + 1), l.pccCode || "", l.orderedAt,
         str(m.url) && l.code ? str(m.url).replace("{코드}", l.code) : "", str(f.cat1), str(f.cat2), str(f.seller), str(f.sellerNo), str(f.sellerId)]);
     });
-  }
+  });
   return rows;
 }
 function baedajiRows(parcels, settings, shipDate) {
