@@ -160,12 +160,15 @@ function convert(lines, settings, shipDate, queue) {
   }
   const parcels = [];
   for (const g of groups.values()) {
-    const boxes = pack(g, S, prices), split = boxes.length > 1, count = new Map();
+    const boxes = pack(g, S, prices), split = boxes.length > 1, count = new Map(), shipped = new Set();
     boxes.forEach((b, i) => {
       const release = i ? addBizDays(shipDate, S.days * i, hol) : shipDate;
       if (b.usd >= S.maxUsd) issue([...b.items.keys()][0], "1개만으로도 " + S.maxUsd + " USD 이상이에요");
       const byOrder = new Map();
-      for (const [l, n] of b.items) byOrder.set(l.orderNo, [...(byOrder.get(l.orderNo) || []), {...l, pcs: n}]);
+      for (const [l, n] of b.items) {
+        byOrder.set(l.orderNo, [...(byOrder.get(l.orderNo) || []), {...l, pcs: n, firstShip: !shipped.has(l)}]);
+        shipped.add(l);  // 이 줄(사방넷번호)이 처음 나가는 출고인지 표시: 사방넷 송장 업로드에 쓴다
+      }
       for (const [no, ls] of byOrder) {
         const n = count.get(no) || 0; count.set(no, n + 1);
         parcels.push({id: ls[0].country + "|" + no + (n ? "-" + n : ""), country: ls[0].country, orderNo: no + (n ? "-" + n : ""), base: no, part: n,
@@ -203,9 +206,17 @@ function baedajiRows(parcels, settings, shipDate) {
   });
   return rows;
 }
+// 사방넷 송장 업로드용: 사방넷번호 / 수취인명 / 송장번호(빈 칸). 오늘 처음 나가는 출고분만, 사방넷번호당 한 줄.
+// 분할 건은 그 사방넷번호가 처음 나가는 날 한 번만 넣는다 (사방넷 송장이 덮어써지지 않게)
+function invoiceRows(parcels) {
+  const seen = new Set(), rows = [];
+  for (const p of parcels) for (const l of p.lines)
+    if (l.firstShip && l.sabang && !seen.has(l.sabang)) { seen.add(l.sabang); rows.push([l.sabang, l.name, ""]); }
+  return rows;
+}
 const tsv = rows => rows.map(r => r.map(c => str(c).replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
 
-const api = {T_HEAD, B_HEAD, DEFAULTS, merge, parse, convert, templateRows, baedajiRows, addBizDays, mobile, holidaySet, tsv};
+const api = {T_HEAD, B_HEAD, DEFAULTS, merge, parse, convert, templateRows, baedajiRows, invoiceRows, addBizDays, mobile, holidaySet, tsv};
 if (typeof module !== "undefined") module.exports = api;
 if (typeof document === "undefined") return;
 
@@ -282,7 +293,7 @@ function renderResult() {
     "<div class='tile'><b>" + result.due.length + "</b>대기에서 오늘 출고</div>" +
     "<div class='tile" + (result.issues.length ? " hot" : "") + "'><b>" + result.issues.length + "</b>확인 필요</div></div>";
   h += "<p class='ordbar'>" + by.map(x => btn("dl-t-" + x.name, x.name + " 변경양식 받기") + " " + btn("cp-b-" + x.name, x.name + " 배대지 줄 복사")).join(" ") +
-    " " + btn("dl-b", "배대지 붙여넣기 파일 받기") + " <span id='ordDone' class='sub'></span></p>" +
+    " " + btn("dl-b", "배대지 붙여넣기 파일 받기") + " " + btn("dl-inv", "사방넷 송장 업로드 양식 받기") + " <span id='ordDone' class='sub'></span></p>" +
     "<p class='sub'>" + (testing() ? "테스트 중이라 파일을 받아도 대기 목록은 바뀌지 않아요." :
     "파일을 받으면 오늘 대기로 넘긴 건이 아래 대기 목록에 저장되고, 대기에서 나간 건은 출고됨으로 바뀌어요. 같은 날 다시 변환해도 겹치지 않아요.") + "</p>";
   if (result.issues.length) h += "<h3>확인 필요 · " + result.issues.length + "건</h3>" +
@@ -376,7 +387,12 @@ function commit() {
 
 async function act(a) {
   const done = t => { const s = $("ordDone"); if (s) s.textContent = t; };
-  if (a.startsWith("dl-t-") || a === "dl-b") {
+  if (a === "dl-inv") {
+    const X = await xlsx(), wb = X.utils.book_new();
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["사방넷번호", "수취인명", "송장번호"], ...invoiceRows(result.today)]), "송장");
+    X.writeFile(wb, (testing() ? "테스트_" : "") + "사방넷_송장업로드_" + result.day.replace(/-/g, "") + ".xlsx");
+    done("받았어요. 분할 건은 처음 나가는 날에만 들어 있어요.");
+  } else if (a.startsWith("dl-t-") || a === "dl-b") {
     const X = await xlsx(), day = result.day.replace(/-/g, "");
     const sheet = rows => X.utils.aoa_to_sheet(rows.map(r => r.map(c => c === "" ? null : c)));  // 빈 칸은 셀을 만들지 않음
     if (a === "dl-b") {
