@@ -104,7 +104,7 @@ function parse(aoa, settings) {
     lines.push({country: c.name, mall: g("mall"), code: g("code"), orderDate: g("orderDate").slice(0, 10), sabang: g("sabang"), buyer: g("buyer"),
       orderedAt: digits(g("orderedAt")).slice(0, 14), orderNo: g("orderNo"), itemNo: g("itemNo") || g("orderNo"), name: g("name"), phone,
       zipRaw: g("zip"), zip: digits(g("zip")), addr: g("addr").replace(/\s+/g, " "), pcc: g("pcc").toUpperCase(), memo: g("memo"),
-      model, option: g("option"), pcs: ea || qty, invoice: g("invoice"), pccCode: g("pccCode")});
+      model, option: g("option"), pcs: ea || qty, eaMissing: !ea && qty > 0, invoice: g("invoice"), pccCode: g("pccCode")});
   }
   return {lines, skipped};
 }
@@ -142,6 +142,7 @@ function convert(lines, settings, shipDate, queue) {
     if (!(Number(prices[l.model]) > 0)) issue(null, "USD 단가가 없어요: " + l.model + " (설정에서 입력, 그 전까지는 금액 기준 분할을 못 해요)");
     if (!mallOf(l.mall)) issue(null, "몰 설정이 없어요: " + l.mall + " (구입사이트·URL이 비어요)");
     if (!l.pcs) issue(l, "수량이 0이에요");
+    if (l.eaMissing) issue(l, "EA(확정)이 비어 수량 " + l.pcs + "개로 넣었어요");
     if (l.addr.length > 100) issue(l, "주소가 100자를 넘어요");
     if (l.zip.length !== 5) issue(l, "우편번호가 5자리가 아니에요");
   }
